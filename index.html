@@ -68,6 +68,10 @@ a.rlink::after{content:"\2197";font-size:.8em;margin-left:6px;flex:none}
 .note{color:var(--dim);margin:8px 0}
 .mapnote{font-size:15px;opacity:.9}
 .pick,.more,.back{display:block;width:100%;text-align:left;font:inherit;padding:14px;margin:8px 0;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.pager{display:flex;align-items:stretch;gap:8px;margin:8px 0}
+.pager .more{flex:1;min-width:0;width:auto;margin:0;text-align:center;font-weight:700;min-height:44px}
+.pager .totop{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.pager .totop svg{width:22px;height:22px;fill:currentColor;display:block}
 .more{text-align:center;font-weight:700;min-height:44px}
 .back{width:auto;padding:8px 14px;margin:0 0 12px}
 footer{color:var(--dim);font-size:15px;margin-top:30px}
@@ -76,7 +80,7 @@ button{-webkit-tap-highlight-color:transparent;cursor:pointer}
 </head>
 <body>
 <main>
-<h1>Low-carb chooser <span class="ver" id="ver">v6.3</span></h1>
+<h1>Low-carb chooser <span class="ver" id="ver">v6.4</span></h1>
 <form id="form" autocomplete="off">
   <button id="mic" type="button" aria-label="Speak" title="Speak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
   <div id="qwrap">
@@ -1345,6 +1349,22 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
     return wrap;
   }
 
+  function scrollToResultsTop() {                 // search box stays in view; the TOP heading / start of the list is just below
+    var target = $("form") || $("q") || out;
+    if (target && target.scrollIntoView) {
+      target.style.scrollMarginTop = "8px";
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+  function toTopButton() {
+    var b = el("button", "totop");
+    b.type = "button";
+    b.setAttribute("aria-label", "Back to top");
+    b.title = "Back to top";
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l-7 8h4.5v6h5v-6H19z"/></svg>';
+    b.addEventListener("click", function () { scrollToResultsTop(); });
+    return b;
+  }
   function show(res, remember, fromTap) {
     if (remember !== false && !fromTap) last = res;
     out.textContent = "";
@@ -1359,19 +1379,22 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
     res.blocks.forEach(function (b) { drawBlock(out, b); });
     if (res.more && res.moreBlocks && res.moreBlocks.length) {
       var left = res.moreBlocks.slice();                             // append the next three in place (the first three stay)
+      var pager = el("div", "pager");
       var m = el("button", "more", "Next three restaurants");
       m.type = "button";
       m.setAttribute("aria-label", "Next three restaurants");
       m.addEventListener("click", function () {
         var add = left.splice(0, 3), first = null;
         add.forEach(function (b) {
-          var node = drawBlock(out, b, m);
+          var node = drawBlock(out, b, pager);
           if (!first) first = node;
         });
-        if (!left.length && m.parentNode) m.parentNode.removeChild(m);
+        if (!left.length && m.parentNode) m.parentNode.removeChild(m);   // Back to top stays in the row alone
         if (first && first.scrollIntoView) { first.style.scrollMarginTop = "8px"; first.scrollIntoView({ behavior: "smooth", block: "start" }); }
       });
-      out.appendChild(m);
+      pager.appendChild(m);
+      pager.appendChild(toTopButton());
+      out.appendChild(pager);
     }
     res.notes.forEach(function (n) { out.appendChild(el("p", "note", n.replace("Tap a restaurant for all its orders.", "Tap All orders next to a restaurant to see everything it has."))); });
     if (res.mapResult && (res.blocks.length || (res.moreBlocks && res.moreBlocks.length))) out.appendChild(el("p", "note mapnote", "Map search: menus not checked, carbs are rough guesses."));   // once per map list
