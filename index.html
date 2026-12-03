@@ -86,7 +86,7 @@ button{-webkit-tap-highlight-color:transparent;cursor:pointer}
 </head>
 <body>
 <main>
-<h1>Low-carb chooser <span class="ver" id="ver">v6.5</span></h1>
+<h1>Low-carb chooser <span class="ver" id="ver">v6.6</span></h1>
 <form id="form" autocomplete="off">
   <button id="mic" type="button" aria-label="Speak" title="Speak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
   <div id="qwrap">
@@ -382,7 +382,12 @@ var LC = (function (DATA) {
     return items.slice().sort(byCarbs).map(function (it) { return { text: brief(it.name), carbs: carbTxt(it) }; });
   }
   // ---- v6.1: a link for each restaurant name: its official site when verified (data "url"), else a Maps search (name + town + street when known)
-  function mapsUrl(q) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q); }
+  function mapsUrl(q, lat, lon) {                                     // search the name (and town/street when known). Coordinates, if any, are only the map center - never part of the query text.
+    var name = String(q || "").trim();
+    if (isFinite(lat) && isFinite(lon))
+      return "https://www.google.com/maps/search/" + encodeURIComponent(name) + "/@" + Number(lat).toFixed(5) + "," + Number(lon).toFixed(5) + ",17z";
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(name);
+  }
   var ADDR_RE = /\b\d{1,5}\s+(?:[NSEW]\.?\s+)?[A-Z0-9][A-Za-z0-9.'-]*(?:\s+[A-Za-z0-9.'-]+){0,3}?\s(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Blvd|Pkwy|Hwy|Ln|Pike|Way|Sq|Ct)\b\.?/;
   function linkFor(name) {
     var inf = info[name] || {};
@@ -391,7 +396,15 @@ var LC = (function (DATA) {
     if (m) town = m[1].trim();
     var addr = "";
     if (inf.kind !== "chain") { var am = ADDR_RE.exec(String(inf.area || "")); if (am) addr = am[0].replace(/\.$/, ""); }
-    return { url: mapsUrl([base, addr, town].filter(Boolean).join(" ")), kind: "maps" };
+    var q = [base, addr, town].filter(Boolean).join(" "), lat, lon;
+    if (inf.kind !== "chain") {                                       // bias the map to a curated town that actually has coordinates; do not invent a door pin
+      var tags = townsOf(name);
+      for (var i = 0; i < tags.length; i++) {
+        var pt = TOWN_COORDS[tags[i]];
+        if (pt) { lat = pt[0]; lon = pt[1]; break; }
+      }
+    }
+    return { url: mapsUrl(q, lat, lon), kind: "maps" };
   }
   function block(name, items) { var lk = linkFor(name); return { name: name, lines: lines(items), url: lk.url, linkKind: lk.kind }; }
   function message(text) { return { title: "", blocks: [], notes: [text], more: false, choose: [] }; }
@@ -1025,7 +1038,9 @@ var AW = (function (LC) {
   }
   function milesTxt(m) { return (m < 0.1 ? "0.1" : m.toFixed(1)) + " mi"; }
 
-  // ---- link for a map result: the OSM "website" tag, else the matching chain's official site, else a Maps search (name + coordinates)
+  // ---- link for a map result: a matching chain's official site, else a Maps search of the name
+  // (coordinates only as the map center). v6.6: do not use OSM website / contact:website tags -
+  // they go stale (Kamp Dog's www.kampdog.com is NXDOMAIN; the restaurant closed in 2022).
   function cleanSite(w) {
     w = String(w || "").trim().split(/[;\s]/)[0];
     if (!w) return "";
@@ -1033,10 +1048,8 @@ var AW = (function (LC) {
     return /^https?:\/\/[^\s\/$.?#][^\s]*\.[a-z]{2,}(?:[\/:?#].*)?$/i.test(w) ? w : "";
   }
   function linkOf(p, chain) {
-    var site = cleanSite(p.tags.website || p.tags["contact:website"]);
-    if (site) return { url: site, kind: "site" };
     if (chain) { var lk = LC.linkFor(chain.name); if (lk.kind === "site") return lk; }
-    return { url: LC.mapsUrl(p.name + " " + p.lat.toFixed(5) + "," + p.lon.toFixed(5)), kind: "maps" };
+    return { url: LC.mapsUrl(p.name, p.lat, p.lon), kind: "maps" };
   }
   // ---- v6.1 filters: filter = {name: "texas roadhouse", food: ["mexican"]}
   function nameWords(t) { return toks(t).filter(function (w) { return w.length >= 2; }); }
@@ -1269,6 +1282,19 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
     if (text !== undefined) e.textContent = text;
     return e;
   }
+  // v6.6: every outbound restaurant link (official site and Maps) must leave the PWA.
+  // target=_blank rel=noopener is set on the <a>, but in a standalone PWA a Maps URL can
+  // still navigate the app screen; window.open from the tap opens a separate tab/window.
+  function openOutbound(e) {
+    var a = e.target && e.target.closest && e.target.closest("a.rlink");
+    if (!a || !out.contains(a) || !a.href) return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var w = window.open(a.href, "_blank", "noopener,noreferrer");
+    if (w) {
+      e.preventDefault();
+      try { w.opener = null; } catch (x) {}
+    }
+  }
   // ---- status line: plain messages, or a "busy" line with a spinner that stays until the search ends (v6)
   var goBtn = document.querySelector("#form .go");
   var busyState = null;                  // {msg, slow, text, t1, t2} while a search is running
@@ -1372,7 +1398,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
     var wrap = el("div", "blk");
     var head = el("div", "namerow");
     var base = b.plain || b.name;
-    if (b.url) {                                                   // the name is a link: official site, else a Maps search (opens in a new tab / the Maps app)
+    if (b.url) {                                                   // official site or Maps search: always a new tab (v6.6: Maps used to replace the PWA screen)
       var a = el("a", "name rlink", b.name);
       a.href = b.url; a.target = "_blank"; a.rel = "noopener noreferrer";
       a.title = b.linkKind === "site" ? "Open " + base + " website" : "Find " + base + " on the map";
@@ -1780,6 +1806,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
   }
   box.addEventListener("input", syncClear);
   $("qclear").addEventListener("click", function () { clearBox(); });
+  out.addEventListener("click", openOutbound);
 
   drawChips();
   showHelp();
