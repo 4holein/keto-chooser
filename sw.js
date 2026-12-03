@@ -1,5 +1,5 @@
 // Offline cache for the low-carb chooser. Cache name changes with every build.
-var CACHE = "lowcarb-b82564360e";
+var CACHE = "lowcarb-04dbe94f9c";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
