@@ -68,6 +68,12 @@ a.rlink::after{content:"\2197";font-size:.8em;margin-left:6px;flex:none}
 .note{color:var(--dim);margin:8px 0}
 .mapnote{font-size:15px;opacity:.9}
 .pick,.more,.back{display:block;width:100%;text-align:left;font:inherit;padding:14px;margin:8px 0;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.sortbar{display:flex;align-items:center;gap:8px;margin:4px 0 14px;flex-wrap:wrap}
+.sortlbl{font-weight:700;color:var(--dim);flex:none}
+.sortsegs{display:flex;flex:1;min-width:0;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.sortseg{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;font-weight:700;line-height:1.15;padding:8px 6px;border:0;background:var(--card);color:var(--ink);margin:0;border-radius:0}
+.sortseg + .sortseg{border-left:2px solid var(--line)}
+.sortseg.on{background:var(--acc);color:var(--accink)}
 .pager{display:flex;align-items:stretch;gap:8px;margin:8px 0}
 .pager .more{flex:1;min-width:0;width:auto;margin:0;text-align:center;font-weight:700;min-height:44px}
 .pager .totop{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
@@ -80,7 +86,7 @@ button{-webkit-tap-highlight-color:transparent;cursor:pointer}
 </head>
 <body>
 <main>
-<h1>Low-carb chooser <span class="ver" id="ver">v6.4</span></h1>
+<h1>Low-carb chooser <span class="ver" id="ver">v6.5</span></h1>
 <form id="form" autocomplete="off">
   <button id="mic" type="button" aria-label="Speak" title="Speak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
   <div id="qwrap">
@@ -709,7 +715,38 @@ var LC = (function (DATA) {
     });
     return best;
   }
-  function nearMe(lat, lon, protein, meal, limit, label, order) {
+  function orderList(allowNames, protein, meal, limit, order, lat, lon, heading) {  // re-rank an existing list (typed or Near me) by lowest carb or by distance from a real fix; never invents restaurant coordinates
+    var ps = sel(protein), allow = new Set(allowNames || []);
+    var rows = rank(ps, [], meal || "any", limit === undefined ? null : limit, allow);
+    order = order === "distance" ? "distance" : "carb";
+    if (order === "distance" && isFinite(lat) && isFinite(lon)) {
+      rows = rows.slice().sort(function (a, b) {
+        var da = distToTown(a.name, lat, lon), db = distToTown(b.name, lat, lon);
+        var ma = da ? da.miles : 1e9, mb = db ? db.miles : 1e9;
+        return (ma - mb) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+      });
+    }
+    var r;
+    if (rows.length) {
+      var pg = pageOf(rows.map(function (x) {
+        var b = block(x.name, x.top);
+        if (order === "distance" && isFinite(lat) && isFinite(lon)) {
+          var d = distToTown(x.name, lat, lon);
+          if (d) { b.dist = d.miles.toFixed(1) + " mi to " + placeLabel(d.town); b.distMiles = d.miles; b.distTown = d.town; }
+        }
+        return b;
+      }));
+      r = { title: ptitle(ps) || "TOP", blocks: pg.blocks, notes: [], more: pg.more, moreBlocks: pg.moreBlocks, choose: [], total: pg.total, sortOrder: order };
+      if (pg.total > PAGE) r.notes.push("Tap a restaurant for all its orders.");
+      if (order === "distance") r.notes.push("Distances are to the town, not the restaurant door.");
+    } else {
+      r = message(ps.length ? "No " + ps.map(pword).join("/") + " found." : "Nothing matches that.");
+      r.sortOrder = order;
+    }
+    if (heading) r.near = heading;
+    return r;
+  }
+    function nearMe(lat, lon, protein, meal, limit, label, order) {
     var ps = sel(protein), towns = nearestTowns(lat, lon);
     var want = {}; towns.forEach(function (t) { want[t[0]] = true; });
     var allow = new Set(names.filter(function (n) { return townsOf(n).some(function (c) { return want[c]; }); }));
@@ -814,7 +851,7 @@ var LC = (function (DATA) {
   }
   var API = { parsePlace: parsePlace, miles: miles, nearestCuratedMiles: nearestCuratedMiles, CURATED_MILES: CURATED_MILES, NEAR_MILES: NEAR_MILES, chains: chains, placeFromText: placeFromText,
               matchesAny: matchesAny, byCarbs: byCarbs, brief: brief, ptitle: ptitle, pword: pword, MAX_LIST: MAX_LIST, PAGE: PAGE, pageOf: pageOf, isVegan: isVegan,
-              nearMe: nearMe, nearestTowns: nearestTowns, nearLabel: nearLabel, townsOf: townsOf, distToTown: distToTown, townRe: townRe, inCities: inCities, sel: sel, route: route, parseZip: parseZip, lookupZip: lookupZip, zipHeading: zipHeading, listAll: listAll, showRestaurant: showRestaurant, toText: toText, find: find, comboParse: comboParse, linkFor: linkFor, mapsUrl: mapsUrl,
+              nearMe: nearMe, nearestTowns: nearestTowns, nearLabel: nearLabel, townsOf: townsOf, distToTown: distToTown, orderList: orderList, townRe: townRe, inCities: inCities, sel: sel, route: route, parseZip: parseZip, lookupZip: lookupZip, zipHeading: zipHeading, listAll: listAll, showRestaurant: showRestaurant, toText: toText, find: find, comboParse: comboParse, linkFor: linkFor, mapsUrl: mapsUrl,
               parseRequest: parseRequest, rank: rank, names: names, restaurants: restaurants, PROTEIN_WORDS: PROTEIN_WORDS, selectChoices: selectChoices, counts: function () {
                 var o = 0; names.forEach(function (n) { o += restaurants[n].length; });
                 return { restaurants: names.length, orders: o }; } };
@@ -1219,6 +1256,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
   var last = null;                       // last list/answer shown, for the Back button
   var anyState = null;                   // {places, label} while a map-search answer is on screen
   var seq = 0;                           // a newer search makes an older answer arrive silently
+  var sortMode = "carb";                 // 'carb' | 'distance' for the Sort toggle on a list
+  var sortFix = null;                    // {lat, lon} from a location fix used for Distance sort
+  var listState = null;                  // current sortable list (typed or Near me restaurant names)
+  var sortLocPending = false;            // true while Distance is asking for a location fix (Stop must not wipe the list)
   var $ = function (id) { return document.getElementById(id); };
   var out = $("out"), status = $("status"), box = $("q"), mic = $("mic"), chipsEl = $("chips");
 
@@ -1270,11 +1311,19 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
     renderStatus();
   }
   function stopSearch() {                // the person chose Stop: cancel cleanly, older results are cleared (never left under a stale message)
-    seq++; nearPos = null; anyState = null; last = null; out.textContent = "";
+    if (sortLocPending) {                // Distance sort was waiting on a fix: keep the lowest-carb list
+      seq++;
+      sortLocPending = false;
+      sortMode = "carb";
+      setStatus("Could not get your location. The list is still sorted by lowest carb.");
+      if (last) show(last, false);
+      return;
+    }
+    seq++; nearPos = null; anyState = null; last = null; listState = null; out.textContent = "";
     setStatus("Search stopped. Tap Near me, or type a town and tap Go.");
   }
   function gpsLabel(r) {                 // a list found from the phone's position says so ("Near your location: Toledo")
-    if (nearPos && nearPos.gps && typeof r.near === "string") r.near = "Near your location: " + r.near.replace(/^Near:\s*/, "");
+    if (nearPos && nearPos.gps && typeof r.near === "string") r.near = "Near your location: " + r.near.replace(/^Near your location:\s*/, "").replace(/^Near:\s*/, "");
     return r;
   }
   function flat(t) { return String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }   // same words, ignoring commas and spacing
@@ -1311,7 +1360,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
         syncClear();
         drawChips();
         if (anyState) show(aw.build(anyState.places, selected, anyState.label, anyState.filter), true);
-        else if (nearPos) show(gpsLabel(app.nearMe(nearPos.lat, nearPos.lon, selected, "any", null, null, nearPos.order)), true);
+        else if (nearPos && nearPos.gps) show(gpsLabel(app.nearMe(nearPos.lat, nearPos.lon, selected, "any", null, null, nearPos.order || sortMode)), true);
+        else if (listState && listState.source === "typed") show(rerankList(sortMode), true);
         else show(app.listAll(selected, "any"), true);
       });
       chipsEl.appendChild(b);
@@ -1365,6 +1415,101 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
     b.addEventListener("click", function () { scrollToResultsTop(); });
     return b;
   }
+  function resultNames(res) {
+    return (res.blocks || []).concat(res.moreBlocks || []).map(function (b) { return b.plain || b.name; });
+  }
+  function isSortable(res, fromTap) {
+    if (fromTap && last && last !== res) return false;                 // a single restaurant's All orders
+    if (res.mapResult) return false;                                   // map lists are already nearest the typed place
+    if (res.choose && res.choose.length && !(res.blocks && res.blocks.length)) return false;
+    return ((res.blocks && res.blocks.length) || 0) + ((res.moreBlocks && res.moreBlocks.length) || 0) >= 2;
+  }
+  var SORT_GEO_MSG = {
+    denied: "Location is turned off for this app. In Chrome tap the lock icon next to the address (or, for the installed app, press and hold its icon > App info > Permissions > Location > Allow), then tap Distance again. The list is still sorted by lowest carb.",
+    unavailable: "Your phone could not find where it is. Turn on Location in the phone's quick settings (swipe down from the top), then tap Distance again. The list is still sorted by lowest carb.",
+    timeout: "Finding you took too long. Tap Distance to try again. The list is still sorted by lowest carb.",
+    other: "Could not get your location. Tap Distance to try again. The list is still sorted by lowest carb."
+  };
+  function sortHeading(order) {
+    if (!listState) return "";
+    var h = listState.heading || "";
+    h = h.replace(/, by distance|, by lowest carb/g, "");
+    if (listState.source === "near" && h) h += (order === "distance" ? ", by distance" : ", by lowest carb");
+    return h;
+  }
+  function rerankList(order, lat, lon) {
+    if (!listState) return last;
+    var fix = (isFinite(lat) && isFinite(lon)) ? { lat: lat, lon: lon } : (nearPos && nearPos.gps ? nearPos : sortFix);
+    var la = fix && order === "distance" ? fix.lat : undefined, lo = fix && order === "distance" ? fix.lon : undefined;
+    var r = app.orderList(listState.names, selected, listState.meal || "any", listState.limit, order, la, lo, sortHeading(order) || undefined);
+    r.sortOrder = order;
+    if (listState.source === "near") return gpsLabel(r);
+    return r;
+  }
+  function drawSortBar(mode) {
+    var bar = el("div", "sortbar");
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", "Sort");
+    bar.appendChild(el("span", "sortlbl", "Sort:"));
+    var segs = el("div", "sortsegs");
+    [["carb", "Lowest carb"], ["distance", "Distance"]].forEach(function (pair) {
+      var b = el("button", "sortseg" + (mode === pair[0] ? " on" : ""), pair[1]);
+      b.type = "button";
+      b.setAttribute("aria-pressed", mode === pair[0] ? "true" : "false");
+      b.addEventListener("click", function () { applySort(pair[0]); });
+      segs.appendChild(b);
+    });
+    bar.appendChild(segs);
+    return bar;
+  }
+  function applySort(mode) {
+    if (!listState) return;
+    if (mode === sortMode && (mode === "carb" || (sortFix || (nearPos && nearPos.gps)))) return;
+    if (mode === "carb") {
+      sortMode = "carb";
+      if (nearPos) nearPos.order = "carb";
+      show(rerankList("carb"), true);
+      return;
+    }
+    // Distance: need the user's current location (a Near me GPS fix can be reused)
+    if (nearPos && nearPos.gps) {
+      sortFix = { lat: nearPos.lat, lon: nearPos.lon };
+      sortMode = "distance";
+      nearPos.order = "distance";
+      show(rerankList("distance", sortFix.lat, sortFix.lon), true);
+      return;
+    }
+    if (!navigator.geolocation) {
+      setStatus("This browser cannot share your location. The list is still sorted by lowest carb.");
+      sortMode = "carb";
+      if (last) show(last, false);
+      return;
+    }
+    function start() {
+      var mine = ++seq;
+      sortLocPending = true;
+      busy("Looking up your location...", "", start);
+      getFix(function (pos) {
+        if (mine !== seq) return;
+        sortLocPending = false;
+        sortFix = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+        sortMode = "distance";
+        setStatus("");
+        show(rerankList("distance", sortFix.lat, sortFix.lon), true);
+      }, function (err) {
+        if (mine !== seq) return;
+        var kind = geoKind(err);
+        if (kind === "timeout") stall(start);
+        else {
+          sortLocPending = false;
+          sortMode = "carb";
+          setStatus(SORT_GEO_MSG[kind] || SORT_GEO_MSG.other);
+          if (last) show(last, false);
+        }
+      });
+    }
+    start();
+  }
   function show(res, remember, fromTap) {
     if (remember !== false && !fromTap) last = res;
     out.textContent = "";
@@ -1376,6 +1521,14 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
     }
     if (res.near) out.appendChild(el("p", "near", res.near));
     if (res.title) out.appendChild(el("h2", "title", res.title));
+    if (isSortable(res, fromTap)) {
+      var mode = res.sortOrder || res.nearOrder || (nearPos && nearPos.order) || sortMode || "carb";
+      sortMode = mode;
+      if (remember !== false && !fromTap) {
+        listState = { names: resultNames(res), heading: typeof res.near === "string" ? res.near : (listState && listState.heading) || "", meal: "any", limit: null, source: (nearPos && nearPos.gps) ? "near" : "typed" };
+      }
+      out.appendChild(drawSortBar(mode));
+    }
     res.blocks.forEach(function (b) { drawBlock(out, b); });
     if (res.more && res.moreBlocks && res.moreBlocks.length) {
       var left = res.moreBlocks.slice();                             // append the next three in place (the first three stay)
@@ -1419,6 +1572,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
       return;
     }
     nearPos = null; anyState = null; seq++;
+    sortMode = "carb"; sortLocPending = false;
     applyProteins(res.sentenceProteins);
     if (res.placeSearch) { placeLookup(res); return; }
     show(res);
@@ -1618,7 +1772,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
     box.value = "";
     seq++;
     endBusy();
-    nearPos = null; anyState = null; last = null;
+    nearPos = null; anyState = null; last = null; listState = null; sortMode = "carb"; sortLocPending = false;
     setStatus("");
     showHelp();
     syncClear();
