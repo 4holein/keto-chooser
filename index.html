@@ -18,18 +18,25 @@ body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.4 system-ui,-app
 main{max-width:640px;margin:0 auto}
 h1{font-size:22px;margin:14px 0 10px;letter-spacing:.2px}
 .ver{font-size:13px;font-weight:400;color:var(--dim);letter-spacing:0;margin-left:4px}
-form{display:flex;gap:8px;margin:0 0 12px}
-#q{flex:1;min-width:0;font:inherit;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+form{display:flex;gap:6px;align-items:center;margin:0 0 12px}
+#q{flex:1;min-width:0;height:48px;font:inherit;font-size:18px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 #q:focus{outline:none;border-color:var(--acc)}
-.go{font:inherit;font-weight:700;padding:0 18px;border-radius:12px;border:0;background:var(--acc);color:var(--accink)}
-#mic{display:block;width:100%;min-height:92px;font:inherit;font-size:26px;font-weight:800;border:0;border-radius:18px;background:var(--acc);color:var(--accink);margin:0 0 12px}
-#near,#anywhere{display:block;width:100%;min-height:56px;font:inherit;font-size:20px;font-weight:700;border-radius:14px;border:2px solid var(--acc);background:var(--card);color:var(--ink);margin:0 0 12px}
-#anywhere{font-size:18px;font-weight:600;border-style:dashed}
+.go{flex:none;height:48px;min-width:52px;font:inherit;font-weight:700;padding:0 14px;border-radius:12px;border:0;background:var(--acc);color:var(--accink)}
+#mic{flex:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--acc);color:var(--accink)}
+#mic svg{width:26px;height:26px;fill:currentColor}
+#near{display:block;width:100%;min-height:56px;font:inherit;font-size:20px;font-weight:700;border-radius:14px;border:2px solid var(--acc);background:var(--card);color:var(--ink);margin:0 0 12px}
 .sub{color:var(--dim);font-size:15px;padding:0 0 2px 4px}
 .near{color:var(--dim);font-size:17px;margin:4px 0 0}
-#mic.live{background:#f87171;color:#2b0505}
-#mic.off{background:var(--card);color:var(--dim);border:2px dashed var(--line);font-size:19px;font-weight:600}
+#mic.live{background:#ef4444;color:#fff;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.65)}70%{box-shadow:0 0 0 12px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+@media (prefers-reduced-motion: reduce){#mic.live{animation:none;box-shadow:0 0 0 4px rgba(239,68,68,.6)}}
+#mic.off{background:var(--card);color:var(--dim);border:2px dashed var(--line)}
 #status{min-height:1.4em;color:var(--dim);font-size:17px;margin:0 0 8px}
+#status.busy{color:var(--ink);font-size:19px;font-weight:600;background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:10px 12px}
+.spin{display:inline-block;width:1.05em;height:1.05em;margin-right:10px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-.17em}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation:sp 3s linear infinite}}
+.go.dim{opacity:.45}
 #chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
 .chip{font:inherit;font-size:18px;font-weight:600;line-height:1.2;padding:13px 4px;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .chip.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
@@ -41,6 +48,7 @@ form{display:flex;gap:8px;margin:0 0 12px}
 .line .carb{font-weight:800;white-space:nowrap}
 .line.empty{color:var(--dim)}
 .note{color:var(--dim);margin:8px 0}
+.mapnote{font-size:15px;opacity:.9}
 .pick,.more,.back{display:block;width:100%;text-align:left;font:inherit;padding:14px;margin:8px 0;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .more{text-align:center;font-weight:700}
 .back{width:auto;padding:8px 14px;margin:0 0 12px}
@@ -50,14 +58,13 @@ button{-webkit-tap-highlight-color:transparent;cursor:pointer}
 </head>
 <body>
 <main>
-<h1>Low-carb chooser <span class="ver" id="ver">v5.1</span></h1>
+<h1>Low-carb chooser <span class="ver" id="ver">v6</span></h1>
 <form id="form" autocomplete="off">
-  <input id="q" type="text" inputmode="text" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="pork in Toledo, or a restaurant" aria-label="Type a sentence or restaurant name">
+  <button id="mic" type="button" aria-label="Speak" title="Speak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
+  <input id="q" type="text" inputmode="text" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type a city or food" aria-label="Type a sentence or restaurant name">
   <button class="go" type="submit">Go</button>
 </form>
-<button id="mic" type="button">Tap to speak</button>
 <button id="near" type="button">Near me</button>
-<button id="anywhere" type="button">Search anywhere near me</button>
 <div id="status" role="status" aria-live="polite"></div>
 <div id="chips" role="group" aria-label="Protein"></div>
 <div id="out" aria-live="polite"></div>
@@ -957,7 +964,40 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
     if (text !== undefined) e.textContent = text;
     return e;
   }
-  function setStatus(t) { status.textContent = t || ""; }
+  // ---- status line: plain messages, or a "busy" line with a spinner that stays until the search ends (v6)
+  var goBtn = document.querySelector("#form .go");
+  var busyState = null;                  // {msg, slow, text, t1, t2} while a search is running
+  function renderStatus() {
+    status.textContent = "";
+    if (!busyState) { status.className = ""; status.removeAttribute("aria-busy"); return; }
+    status.className = "busy";
+    status.setAttribute("aria-busy", "true");
+    var sp = el("span", "spin"); sp.setAttribute("aria-hidden", "true");
+    status.appendChild(sp);
+    status.appendChild(document.createTextNode(busyState.msg + (busyState.slow ? " Still searching - the free map servers can be slow." : "")));
+  }
+  function endBusy() {
+    if (!busyState) return;
+    clearTimeout(busyState.t1); clearTimeout(busyState.t2);
+    busyState = null;
+    goBtn.classList.remove("dim"); goBtn.removeAttribute("aria-disabled");
+  }
+  function flat(t) { return String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, ""); }   // same words, ignoring commas and spacing
+  function busy(msg, typed) {            // shows at once (call it before any network request)
+    if (!busyState) {
+      busyState = { msg: msg, slow: false, text: typed || "" };
+      busyState.t1 = setTimeout(function () { if (busyState) { busyState.slow = true; renderStatus(); } }, 8000);
+      busyState.t2 = setTimeout(function () {                       // safety net: never spin forever
+        if (!busyState) return;
+        seq++; setStatus("This is taking too long. Try again in a minute, or type a curated town like: pork in Toledo");
+      }, 70000);
+      goBtn.classList.add("dim"); goBtn.setAttribute("aria-disabled", "true");
+    } else {
+      busyState.msg = msg; if (typed) busyState.text = typed;
+    }
+    renderStatus();
+  }
+  function setStatus(t) { endBusy(); renderStatus(); status.textContent = t || ""; }
 
   function drawChips() {
     chipsEl.textContent = "";
@@ -1014,6 +1054,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
     if (res.title) out.appendChild(el("h2", "title", res.title));
     res.blocks.forEach(function (b) { drawBlock(out, b); });
     res.notes.forEach(function (n) { out.appendChild(el("p", "note", n)); });
+    if (res.mapResult && res.blocks.length) out.appendChild(el("p", "note mapnote", "Map search: menus not checked, carbs are rough guesses."));   // once per map list
     res.choose.forEach(function (n) {
       var b = el("button", "pick", n);
       b.type = "button";
@@ -1024,7 +1065,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
       var m = el("button", "more", "More restaurants");
       m.type = "button";
       m.addEventListener("click", function () {
-        var r2 = { title: res.title, near: res.near, blocks: res.moreBlocks, notes: [], more: false, choose: [] };
+        var r2 = { title: res.title, near: res.near, blocks: res.moreBlocks, notes: [], more: false, choose: [], mapResult: res.mapResult };
         if (res.total > res.moreBlocks.length) r2.notes.push("Tap a restaurant for all its orders.");
         last = r2;
         show(r2, false);
@@ -1037,7 +1078,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
   function run(text) {
     text = (text || "").trim();
     setStatus("");
-    if (!text) { setStatus("Type something or tap the mic."); return; }
+    if (!text) { setStatus("Type something or tap the microphone."); return; }
     if (/^(q|quit|exit)$/i.test(text)) { box.value = ""; return; }
     var res = app.route(text, selected, "any");
     if (res.near) {                                                  // "near me" in a sentence
@@ -1063,36 +1104,35 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
   // ---- Near me: the browser asks permission; the position is only used here, never sent anywhere
   var OFFLINE = "No internet right now. Map search needs a connection; the curated areas still work offline.";
   var NOMAP = "The map service did not answer. Try again in a minute, or type a curated town like: pork in Toledo";
-  function nearMe(req, forceMap) {
+  function nearMe(req) {
     req = req || { proteins: selected, meal: "any", limit: null };
     if (!navigator.geolocation) { setStatus("This browser cannot share your location. Type a town instead, like: pork in Toledo, or a city like: Cincinnati, Ohio"); return; }
-    setStatus("Finding where you are...");
     var mine = ++seq;
+    busy("Looking up your location...");
     navigator.geolocation.getCurrentPosition(function (pos) {
       if (mine !== seq) return;
-      setStatus("");
       var lat = pos.coords.latitude, lon = pos.coords.longitude;
       box.value = "";
-      // 40 miles from every curated town (or the Search anywhere button): search the map instead
-      if (forceMap || app.nearestCuratedMiles(lat, lon) > app.CURATED_MILES) { nearPos = null; mapSearch(lat, lon, "Near you (map search)"); return; }
-      anyState = null;
+      // 40 miles from every curated town (the Near me button picks the map search by itself)
+      if (app.nearestCuratedMiles(lat, lon) > app.CURATED_MILES) { nearPos = null; mapSearch(lat, lon, "Near you (map search)"); return; }
+      anyState = null; setStatus("");
       nearPos = { lat: lat, lon: lon };
       show(app.nearMe(nearPos.lat, nearPos.lon, req.proteins, req.meal, req.limit));
     }, function (err) {
+      if (mine !== seq) return;
       if (err && err.code === 1) setStatus("Location is blocked. Allow it for this site in Chrome (lock icon, Permissions), or type a town like: pork in Toledo");
       else if (err && err.code === 3) setStatus("Finding you took too long. Try again, or type a town.");
       else setStatus("Could not get your location. Try again, or type a town.");
     }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 0 });
   }
-  $("near").addEventListener("click", function () { nearMe(null, false); });
-  $("anywhere").addEventListener("click", function () { nearMe(null, true); });
+  $("near").addEventListener("click", function () { nearMe(null); });
 
   // ---- map search: real restaurants near a point from OpenStreetMap (Overpass), shown nearest first
-  function mapSearch(lat, lon, label, fallback) {
+  function mapSearch(lat, lon, label, fallback, placeText) {
     var mine = ++seq;
     anyState = null;
     if (navigator.onLine === false) { setStatus(OFFLINE); if (fallback) show(fallback); return; }
-    setStatus("Searching restaurants near you on the map...");
+    busy("Finding restaurants near " + (placeText || "you") + "...");
     aw.searchPlaces(lat, lon).then(function (places) {
       if (mine !== seq) return;
       setStatus("");
@@ -1110,7 +1150,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
     // when the typed place is surely not curated, a curated list ("BEEF Outback...") would be a wrong answer: keep only a message-type result as the fallback
     var res = (res0.placeSearch.explicit && res0.blocks.length) ? { title: "", blocks: [], notes: [], more: false, choose: [], placeSearch: res0.placeSearch } : res0;
     if (navigator.onLine === false) { setStatus(OFFLINE); show(res); return; }
-    setStatus("Looking up " + (aw.parsePlace(q).text || q) + "...");
+    busy("Searching for " + (aw.parsePlace(q).text || q) + "...", q);
     aw.geocode(q).then(function (hit) {
       if (mine !== seq) return;
       if (!hit) {
@@ -1120,13 +1160,13 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
         show(res);
         return;
       }
-      setStatus("");
       if (app.nearestCuratedMiles(hit.lat, hit.lon) <= app.NEAR_MILES) {             // a curated town is right there
+        setStatus("");
         nearPos = { lat: hit.lat, lon: hit.lon };
         show(app.nearMe(hit.lat, hit.lon, selected, "any", res.placeSearch.limit));
         return;
       }
-      mapSearch(hit.lat, hit.lon, "Near: " + hit.label + " (map search)", res);
+      mapSearch(hit.lat, hit.lon, "Near: " + hit.label + " (map search)", res, hit.label);
     }, function () {
       if (mine !== seq) return;
       setStatus(navigator.onLine === false ? OFFLINE : "Could not look up that place (no connection, or the map service is busy). Try again in a minute.");
@@ -1134,7 +1174,11 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
     });
   }
 
-  $("form").addEventListener("submit", function (e) { e.preventDefault(); run(box.value); box.blur(); });
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (busyState && busyState.text && flat(box.value) === flat(busyState.text)) { box.blur(); return; }   // double tap on Go: already searching
+    run(box.value); box.blur();
+  });
 
   // ---- microphone (Web Speech API), typed fallback
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1145,7 +1189,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
   }
   if (!SR) {
     mic.classList.add("off");
-    mic.textContent = "Mic not available - type below";
+    mic.setAttribute("aria-label", "Speak (not available in this browser - type instead)");
     mic.addEventListener("click", function () { noVoice("Voice is not supported in this browser. Type, or use the keyboard mic key."); });
   } else {
     mic.addEventListener("click", function () {
@@ -1155,8 +1199,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
         rec.lang = "en-US";
         rec.interimResults = false;
         rec.maxAlternatives = 1;
-        rec.onstart = function () { listening = true; mic.classList.add("live"); mic.textContent = "Listening... tap to stop"; setStatus("Say something like: pork in Toledo"); };
-        rec.onend = function () { listening = false; mic.classList.remove("live"); mic.textContent = "Tap to speak"; };
+        rec.onstart = function () { listening = true; mic.classList.add("live"); mic.setAttribute("aria-label", "Stop listening"); mic.setAttribute("aria-pressed", "true"); setStatus("Say something like: pork in Toledo"); };
+        rec.onend = function () { listening = false; mic.classList.remove("live"); mic.setAttribute("aria-label", "Speak"); mic.setAttribute("aria-pressed", "false"); };
         rec.onresult = function (ev) {
           var t = ev.results[0][0].transcript;
           box.value = t;
@@ -1180,7 +1224,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
   }
 
   drawChips();
-  out.appendChild(el("p", "note", "Tap the mic, type a sentence like \"pork in Toledo\" or \"beef in Southgate\" (\"north\" = north of Monroe, \"west\" or \"US-23\" = Ann Arbor side), or tap proteins (more than one is fine, e.g. Pork + Chicken). Also try Nashville, Gaylord, Cadillac, Petoskey, Windsor, London, Niagara Falls or Toronto. Anywhere else (say Cincinnati): tap Near me or Search anywhere near me, or type a city like \"Cincinnati, Ohio\"; those orders are estimates, not checked. Tap Near me for the closest towns (your location stays on this phone). Type a restaurant name to see all its orders."));
+  out.appendChild(el("p", "note", "Tap the microphone, type a sentence like \"pork in Toledo\" or \"beef in Southgate\" (\"north\" = north of Monroe, \"west\" or \"US-23\" = Ann Arbor side), or tap proteins (more than one is fine, e.g. Pork + Chicken). Also try Nashville, Gaylord, Cadillac, Petoskey, Windsor, London, Niagara Falls or Toronto. Tap Near me for the closest places: curated towns when you are near them, otherwise a map search of restaurants around you (your location stays on this phone). Anywhere else, type a city like \"Cincinnati, Ohio\"; map-search orders marked ~ are estimates, not checked. Type a restaurant name to see all its orders."));
 
   if (window.INSTALLABLE && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
