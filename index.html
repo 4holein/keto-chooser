@@ -50,7 +50,7 @@ button{-webkit-tap-highlight-color:transparent;cursor:pointer}
 </head>
 <body>
 <main>
-<h1>Low-carb chooser <span class="ver" id="ver">v5</span></h1>
+<h1>Low-carb chooser <span class="ver" id="ver">v5.1</span></h1>
 <form id="form" autocomplete="off">
   <input id="q" type="text" inputmode="text" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="pork in Toledo, or a restaurant" aria-label="Type a sentence or restaurant name">
   <button class="go" type="submit">Go</button>
@@ -402,6 +402,12 @@ var LC = (function (DATA) {
 
   // One typed or spoken line. protein = the button selected (default any).
   function route(text, protein, meal) {
+    var r = route0(text, protein, meal);
+    var xp = explicitPlace(String(text || "").trim());
+    if (xp && !r.near) r.placeSearch = { query: xp, soft: false, explicit: true, proteins: r.sentenceProteins && r.sentenceProteins.length ? r.sentenceProteins : sel(protein), meal: meal || "any", limit: null };
+    return r;
+  }
+  function route0(text, protein, meal) {
     protein = sel(protein); meal = meal || "any";
     text = String(text || "").trim();
     if (NEAR_RE.test(text.toLowerCase())) {
@@ -434,12 +440,39 @@ var LC = (function (DATA) {
     }
     return res;
   }
+  var CURATED_REGIONS = { "Michigan": 1, "Ohio": 1, "Tennessee": 1, "Ontario": 1 };
+  function curatedWord(city) {
+    var c = String(city || "").toLowerCase();
+    return CITY_WORDS.concat(Object.keys(GROUPS)).some(function (w) { return new RegExp("\\b" + w + "\\b").test(c); });
+  }
+  // A typed place that curated data cannot be (another state / province), or a multi-word unknown place: returns the place text for the map lookup, else "".
+  function explicitPlace(text) {
+    var low = text.toLowerCase();
+    if (NEAR_RE.test(low)) return "";
+    var pt = placeFromText(text);
+    if (!pt) return "";
+    var pp = parsePlace(pt);
+    if (pp.region && pp.city && !(curatedWord(pp.city) && CURATED_REGIONS[pp.region])) return pt;
+    var req = parseRequest(text);
+    if (req.unknown_place && req.leftover.length && !pp.region) return pt;          // "pork in fort myers": two-word place, first word was taken as the town
+    return "";
+  }
   var FILLER = new Set(["in", "near", "around", "at", "for", "the", "me", "a", "an", "some", "any", "eat", "eating", "food", "good", "best", "find", "give", "show", "i", "want", "get", "need", "please",
                         "keto", "lowcarb", "low", "carb", "carbs", "net", "grams", "gram", "g", "to", "go", "and", "or", "of", "restaurants", "restaurant", "places", "place", "options", "something"]);
-  function placeFromText(text) {                   // the place words of a typed line, state words kept ("cincinnati ohio")
+  function placeFromText(text) {                   // the place words of a typed line, state words kept ("fort myers fl", "cincinnati ohio")
     var t = parseLimit(String(text || "").toLowerCase())[1];
-    var keep = words(t).filter(function (w) { return !FILLER.has(w) && !Object.prototype.hasOwnProperty.call(PROTEIN_WORDS, w) && !Object.prototype.hasOwnProperty.call(MEAL_WORDS, w); });
-    return keep.join(" ").replace(/_/g, " ").trim();
+    var tk = words(t).map(function (w) { return w.replace(/_/g, " "); });
+    var skip = function (w) { return Object.prototype.hasOwnProperty.call(PROTEIN_WORDS, w) || Object.prototype.hasOwnProperty.call(MEAL_WORDS, w); };
+    var p = -1, i;
+    for (i = 0; i < tk.length - 1; i++) if (tk[i] === "in" || tk[i] === "near" || tk[i] === "around" || tk[i] === "at") p = i;   // the place follows the last "in / near / around / at"
+    if (p >= 0) tk = tk.slice(p + 1);
+    var lastIx = tk.length - 1;
+    var keep = tk.filter(function (w, ix) {
+      if (skip(w)) return false;
+      if (ix === lastIx && tk.length > 1 && w.length === 2) return true;      // a trailing "fl" / "or" / "in" / "on" is a state or province
+      return !FILLER.has(w);
+    });
+    return keep.join(" ").trim();
   }
 
   // ---- near me: nearest towns that have restaurants (pure maths, no network)
@@ -506,6 +539,49 @@ var LC = (function (DATA) {
     return out.join("\n");
   }
 
+  // ---- typed place -> {city, region (full state/province name or ""), cc ("us"/"ca"/""), text}
+  // "fort myers fl", "Fort Myers, FL", "fort myers florida", "cincinnati oh usa", "Ottawa ON" all give a city + region.
+  var US = { al: "Alabama", ak: "Alaska", az: "Arizona", ar: "Arkansas", ca: "California", co: "Colorado", ct: "Connecticut", de: "Delaware", dc: "District of Columbia", fl: "Florida",
+             ga: "Georgia", hi: "Hawaii", id: "Idaho", il: "Illinois", "in": "Indiana", ia: "Iowa", ks: "Kansas", ky: "Kentucky", la: "Louisiana", me: "Maine", md: "Maryland",
+             ma: "Massachusetts", mi: "Michigan", mn: "Minnesota", ms: "Mississippi", mo: "Missouri", mt: "Montana", ne: "Nebraska", nv: "Nevada", nh: "New Hampshire", nj: "New Jersey",
+             nm: "New Mexico", ny: "New York", nc: "North Carolina", nd: "North Dakota", oh: "Ohio", ok: "Oklahoma", or: "Oregon", pa: "Pennsylvania", ri: "Rhode Island",
+             sc: "South Carolina", sd: "South Dakota", tn: "Tennessee", tx: "Texas", ut: "Utah", vt: "Vermont", va: "Virginia", wa: "Washington", wv: "West Virginia", wi: "Wisconsin", wy: "Wyoming" };
+  var CA = { ab: "Alberta", bc: "British Columbia", mb: "Manitoba", nb: "New Brunswick", nl: "Newfoundland and Labrador", ns: "Nova Scotia", nt: "Northwest Territories", nu: "Nunavut",
+             on: "Ontario", pe: "Prince Edward Island", qc: "Quebec", sk: "Saskatchewan", yt: "Yukon" };
+  var REGION_BY_NAME = null;                     // "new hampshire" -> ["New Hampshire", "us"], longest names tried first
+  function regionNames() {
+    if (REGION_BY_NAME) return REGION_BY_NAME;
+    REGION_BY_NAME = [];
+    Object.keys(US).forEach(function (k) { REGION_BY_NAME.push([US[k].toLowerCase().split(" "), US[k], "us"]); });
+    Object.keys(CA).forEach(function (k) { REGION_BY_NAME.push([CA[k].toLowerCase().split(" "), CA[k], "ca"]); });
+    REGION_BY_NAME.sort(function (a, b) { return b[0].length - a[0].length; });
+    return REGION_BY_NAME;
+  }
+  function cap(w) { return w.replace(/\b[a-z]/g, function (m) { return m.toUpperCase(); }); }
+  function parsePlace(text) {
+    var tk = String(text || "").toLowerCase().replace(/['\u2019]/g, "").split(/[^a-z0-9]+/).filter(Boolean), cc = "", region = "", i;
+    var tail = tk.slice(-2).join(" ");
+    if (tk.length > 1 && (tail === "united states" || tail === "united states of")) tk = tk.slice(0, -2), cc = "us";
+    else if (tk.length > 1 && (tk[tk.length - 1] === "usa" || tk[tk.length - 1] === "us")) tk.pop(), cc = "us";
+    else if (tk.length > 1 && tk[tk.length - 1] === "canada") tk.pop(), cc = "ca";
+    if (tk.length > 1) {
+      var last = tk[tk.length - 1];
+      if (last.length === 2 && (US[last] || CA[last]) && (cc !== "ca" || CA[last]) && (cc !== "us" || US[last])) {
+        if (cc === "ca" || (!US[last] && CA[last])) { region = CA[last]; cc = "ca"; } else { region = US[last]; cc = "us"; }
+        tk.pop();
+      } else {
+        var names = regionNames();
+        for (i = 0; i < names.length; i++) {
+          var n = names[i][0];
+          if (tk.length > n.length && tk.slice(-n.length).join(" ") === n.join(" ") && (!cc || cc === names[i][2])) { region = names[i][1]; cc = names[i][2]; tk = tk.slice(0, -n.length); break; }
+        }
+      }
+    }
+    var city = tk.join(" ");
+    return { city: cap(city), region: region, cc: cc, text: region ? cap(city) + ", " + region : cap(city) };
+  }
+
+
   // ---- v5 hooks for the map search (anywhere.js); nothing here changes the curated behavior
   var CURATED_MILES = 40;
   function nearestCuratedMiles(lat, lon) { return nearestTowns(lat, lon, 0)[0][1]; }
@@ -513,7 +589,7 @@ var LC = (function (DATA) {
     return names.filter(function (n) { return (info[n] || {}).kind === "chain"; })
                 .map(function (n) { return { name: n, items: restaurants[n] }; });
   }
-  var API = { miles: miles, nearestCuratedMiles: nearestCuratedMiles, CURATED_MILES: CURATED_MILES, NEAR_MILES: NEAR_MILES, chains: chains, placeFromText: placeFromText,
+  var API = { parsePlace: parsePlace, miles: miles, nearestCuratedMiles: nearestCuratedMiles, CURATED_MILES: CURATED_MILES, NEAR_MILES: NEAR_MILES, chains: chains, placeFromText: placeFromText,
               matchesAny: matchesAny, byCarbs: byCarbs, brief: brief, ptitle: ptitle, pword: pword, MAX_LIST: MAX_LIST,
               nearMe: nearMe, nearestTowns: nearestTowns, nearLabel: nearLabel, townsOf: townsOf, sel: sel, route: route, listAll: listAll, showRestaurant: showRestaurant, toText: toText, find: find,
               parseRequest: parseRequest, rank: rank, names: names, restaurants: restaurants, PROTEIN_WORDS: PROTEIN_WORDS, selectChoices: selectChoices, counts: function () {
@@ -774,42 +850,77 @@ var AW = (function (LC) {
 
   // Nearest places around a point: widen the radius (1 mile, 2.5, 5) until there are enough.
   function searchPlaces(lat, lon, deps) {
-    var D = defaults(deps), best = null;
-    function step(i) {
+    var D = defaults(deps), best = null, retryMs = deps && deps.retryMs !== undefined ? deps.retryMs : 1500;
+    function step(i, tries) {
       return overpass(buildQuery(lat, lon, D.steps[i]), deps).then(function (j) {
         var places = parsePlaces(j, lat, lon);
         best = places;
         if (places.length >= D.enough || i === D.steps.length - 1) return places;
-        return step(i + 1);
+        return step(i + 1, 0);
       }, function (err) {
         if (best) return best;                         // a wider search failed: keep what the smaller one found
+        if (tries < 1 && err && err.code === "unreachable") {   // every server failed once (they are often busy): one more round
+          return new Promise(function (r) { setTimeout(r, retryMs); }).then(function () { return step(i, tries + 1); });
+        }
         throw err;
+      });
+    }
+    return step(0, 0);
+  }
+
+  var parsePlace = LC.parsePlace;                // typed place -> {city, region, cc, text} (tables live in core.js so the sentence router can use them)
+
+  // Typed city -> {lat, lon, label}. A few polite requests per typed line (1 per second), the first good town wins; the browser sends the page as Referer.
+  var geoCache = {};
+  function geoAttempts(pp, raw) {
+    var a = [], cc = pp.cc ? "&countrycodes=" + pp.cc : "";
+    if (pp.region) {
+      a.push("q=" + encodeURIComponent(pp.city + ", " + pp.region) + cc);                                            // "Fort Myers, Florida"
+      a.push("city=" + encodeURIComponent(pp.city) + "&state=" + encodeURIComponent(pp.region) + "&country=" + (pp.cc === "ca" ? "ca" : "us"));   // structured
+      a.push("q=" + encodeURIComponent(raw));                                                                        // as typed
+    } else {
+      a.push("q=" + encodeURIComponent(pp.city || raw) + cc);
+      if (pp.city && pp.city.toLowerCase() !== String(raw).toLowerCase().trim()) a.push("q=" + encodeURIComponent(raw));
+    }
+    return a;
+  }
+  function geocode(text, deps) {
+    var D = defaults(deps), raw = String(text || "").trim(), pp = parsePlace(raw), key = (pp.text || raw).toLowerCase();
+    if (geoCache[key]) return Promise.resolve(geoCache[key]);
+    var attempts = geoAttempts(pp, raw), gap = deps && deps.gapMs !== undefined ? deps.gapMs : 1100;
+    if (!D.fetch) return Promise.reject(bad("nofetch"));
+    function one(i) {
+      return new Promise(function (resolve, reject) {
+        var ac = D.Abort ? new D.Abort() : null, tm = setTimeout(function () { if (ac) { try { ac.abort(); } catch (e) {} } reject(bad("timeout")); }, 15000);
+        var url = D.nominatim + "?format=jsonv2&limit=5&addressdetails=1&accept-language=en&" + attempts[i];
+        D.fetch(url, ac ? { signal: ac.signal } : {}).then(function (r) {
+          if (!r.ok) throw bad("http" + r.status);
+          return r.json();
+        }).then(function (arr) {
+          clearTimeout(tm);
+          resolve(Array.isArray(arr) ? bestGeo(arr, pp) : null);
+        }).catch(function (e) { clearTimeout(tm); reject(e && e.code ? e : bad("unreachable")); });
+      });
+    }
+    function step(i) {
+      return one(i).then(function (hit) {
+        if (hit) { geoCache[key] = hit; return hit; }
+        if (i + 1 >= attempts.length) return null;                       // no such place
+        return new Promise(function (r) { setTimeout(r, gap); }).then(function () { return step(i + 1); });
       });
     }
     return step(0);
   }
-
-  // Typed city -> {lat, lon, label}. One polite request per typed line (browser sends the page as Referer).
-  var geoCache = {};
-  function geocode(text, deps) {
-    var D = defaults(deps), key = String(text).toLowerCase().trim();
-    if (geoCache[key]) return Promise.resolve(geoCache[key]);
-    return new Promise(function (resolve, reject) {
-      if (!D.fetch) { reject(bad("nofetch")); return; }
-      var ac = D.Abort ? new D.Abort() : null, tm = setTimeout(function () { if (ac) { try { ac.abort(); } catch (e) {} } reject(bad("timeout")); }, 15000);
-      var url = D.nominatim + "?format=jsonv2&limit=1&addressdetails=1&accept-language=en&q=" + encodeURIComponent(text);
-      D.fetch(url, ac ? { signal: ac.signal } : {}).then(function (r) {
-        if (!r.ok) throw bad("http" + r.status);
-        return r.json();
-      }).then(function (arr) {
-        clearTimeout(tm);
-        var hit = Array.isArray(arr) ? parseGeo(arr[0]) : null;
-        if (hit) geoCache[key] = hit;
-        resolve(hit);                                  // null = no such place
-      }).catch(function (e) { clearTimeout(tm); reject(e && e.code ? e : bad("unreachable")); });
-    });
+  // First result that is a town / region (never a bus stop, shop or street that shares the words); if a state was typed it must be that state.
+  function bestGeo(arr, pp) {
+    for (var i = 0; i < arr.length; i++) {
+      var h = parseGeo(arr[i]);
+      if (!h) continue;
+      if (pp && pp.region && (arr[i].address || {}).state !== pp.region) continue;
+      return h;
+    }
+    return null;
   }
-  // Only towns / regions count (not a shop or street that happens to share a name).
   function parseGeo(h) {
     if (!h) return null;
     var lat = parseFloat(h.lat), lon = parseFloat(h.lon);
@@ -822,7 +933,7 @@ var AW = (function (LC) {
   }
 
   return { buildQuery: buildQuery, parsePlaces: parsePlaces, chainFor: chainFor, cuisineKey: cuisineKey, isFoodPlace: isFoodPlace, build: build, overpass: overpass,
-           searchPlaces: searchPlaces, geocode: geocode, parseGeo: parseGeo, GENERIC: GENERIC, OVERPASS: OVERPASS };
+           searchPlaces: searchPlaces, geocode: geocode, parseGeo: parseGeo, parsePlace: parsePlace, geoAttempts: geoAttempts, GENERIC: GENERIC, OVERPASS: OVERPASS };
 });
 if (typeof module !== "undefined" && module.exports) module.exports = AW;
 
@@ -994,14 +1105,18 @@ if (typeof module !== "undefined" && module.exports) module.exports = AW;
     });
   }
   // typed city that is not in the curated list: look it up on the map (Nominatim), then the same search
-  function placeLookup(res) {
-    var q = res.placeSearch.query, mine = ++seq;
+  function placeLookup(res0) {
+    var q = res0.placeSearch.query, mine = ++seq;
+    // when the typed place is surely not curated, a curated list ("BEEF Outback...") would be a wrong answer: keep only a message-type result as the fallback
+    var res = (res0.placeSearch.explicit && res0.blocks.length) ? { title: "", blocks: [], notes: [], more: false, choose: [], placeSearch: res0.placeSearch } : res0;
     if (navigator.onLine === false) { setStatus(OFFLINE); show(res); return; }
-    setStatus("Looking up " + q + "...");
+    setStatus("Looking up " + (aw.parsePlace(q).text || q) + "...");
     aw.geocode(q).then(function (hit) {
       if (mine !== seq) return;
       if (!hit) {
-        setStatus("Could not find a place called '" + q + "' on the map. Try adding the state, like: Cincinnati, Ohio");
+        var pp = aw.parsePlace(q);
+        setStatus(pp.region ? "Could not find " + pp.text + " on the map. Check the spelling, or try a bigger city nearby."
+                            : "Could not find '" + q + "' on the map. Check the spelling, or add the state, like: Cincinnati, Ohio");
         show(res);
         return;
       }
