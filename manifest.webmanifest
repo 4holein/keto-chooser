@@ -1,7 +1,7 @@
 {
   "name": "Low-carb chooser",
   "short_name": "Low-carb",
-  "description": "Keto / low-carb orders, Southgate / Taylor to Monroe, Toledo and Findlay",
+  "description": "Keto / low-carb orders, Ann Arbor, Monroe, Toledo, Findlay and north to Eureka Rd",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
