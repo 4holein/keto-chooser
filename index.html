@@ -109,12 +109,13 @@ a.dbtn.maps{background:transparent;color:var(--acc)}
 .foodrow .fc{font-weight:700;flex:none}
 .foodrow .src{width:100%;color:var(--dim);font-size:14px}
 .foodrow .sug{width:100%;color:var(--dim);font-size:14px}
+.foodrow .usda{width:100%;color:var(--dim);font-size:13px}
 .orders h3{margin:14px 0 8px;font-size:18px}
 </style>
 </head>
 <body>
 <main>
-<h1>Carb Chooser <span class="ver" id="ver">v7.1</span></h1>
+<h1>Carb Chooser <span class="ver" id="ver">v7.2</span></h1>
 <form id="form" autocomplete="off">
   <button id="mic" type="button" aria-label="Speak" title="Speak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
   <div id="qwrap">
@@ -140,7 +141,8 @@ var SIDES_DATA = {
   "sourceNotes": {
     "crackerBarrel": "Cracker Barrel Nutrition Guide, applicable as of 10/22/24 (CBOCS Properties, Inc.). Individual-side calories for mashed potatoes (220) and corn (170) still match crackerbarrel.com/menu/individual-sides as of Dec 2026. Official full-nutrient PDF on crackerbarrel.com/nutrition was behind a bot check from this environment; values are from that CBOCS-produced guide. Net carbs = total carbohydrate minus dietary fiber. When the guide lists fiber as 'less than 1', fiber is treated as 0 so net carbs are not understated.",
     "bobEvans": "Bob Evans official nutrition guides: Shareables, Sides & Bakery, Fall 2025 (dated 4/23/2025); Lunch & Dinner, Fall 2024 (dated 5/20/2024); Breakfast, Spring FY2027 (dated 1/21/2026). PDFs hosted on Bob Evans' website CDN (assets.ctfassets.net). Golden Brown Home Fries: 21g carbs, 2g fiber, 19g net, 180 cal in both the Fall 2025 sides guide and the Spring FY2027 breakfast guide. The current bobevans.com menu lists this side at 250 cal; a matching official full-nutrient PDF for the 250-cal figure was not found, so carb and fiber come from the official guides. Hashbrowns (breakfast side) is 22g carbs, 2g fiber, 200 cal; Shredded Hash Browns (farmhouse side) is 28g carbs, 3g fiber, 180 cal. Mashed potatoes on the official sides list is Mashed Potatoes & Chicken Gravy (18g carbs, 1g fiber, 17g net, 160 cal). Sausage Gravy and Biscuits is the official cup of sausage gravy (15g carbs, 0 fiber, 240 cal) plus 2 biscuits (53g carbs, 1g fiber, 440 cal). Ham & Bean soup is not listed in these official guides.",
-    "usda": "USDA FoodData Central, Survey (FNDDS) 2021-2023 (FoodData_Central_survey_food_json_2024-10-31). Per-serving amounts use a typical household measure or quantity-not-specified portion from FNDDS (for french fries, a medium fast-food order is preferred over a 60 g cup). Labeled in the app as USDA typical, not this restaurant. When the bundled subset has no strong match and the device is online, the app also searches the live FoodData Central API (api.nal.usda.gov, DEMO_KEY). There is no keyless path; DEMO_KEY is USDA's public demo key (about 30 requests per hour and 50 per day per IP). Live search is skipped or ignored on network errors and HTTP 429."
+    "usda": "USDA FoodData Central, Survey (FNDDS) 2021-2023 (FoodData_Central_survey_food_json_2024-10-31). Per-serving amounts use a typical household measure or quantity-not-specified portion from FNDDS (for french fries, a medium fast-food order is preferred over a 60 g cup). Labeled in the app as USDA typical, not this restaurant. When the bundled subset has no strong match and the device is online, the app also searches the live FoodData Central API (api.nal.usda.gov, DEMO_KEY). There is no keyless path; DEMO_KEY is USDA's public demo key (about 30 requests per hour and 50 per day per IP). Live search is skipped or ignored on network errors and HTTP 429.",
+    "commonSides": "Curated empty-Enter default list for restaurants without an official catalog: one representative FNDDS 2021-2023 entry per common restaurant side, shown with a friendly name and a household measure (1 cup, 1 side, 1 slice, etc.). Gram weights and nutrients are from the official survey file; labels never use raw FNDDS wording such as 'NS as to' or 'Quantity not specified'."
   },
   "andCompounds": [
     "mac and cheese",
@@ -16237,6 +16239,885 @@ var SIDES_DATA = {
       "serving": "1 piece (5 g)",
       "fdcId": 2707705
     }
+  ],
+  "commonSides": [
+    {
+      "name": "Kale",
+      "base": "kale",
+      "aliases": [
+        "kale",
+        "cooked kale"
+      ],
+      "carbs": 6.2,
+      "fiber": 5.8,
+      "net": 0.4,
+      "serving": "1 cup (135 g)",
+      "fdcId": 2709602,
+      "fdcName": "Kale, NS as to form, cooked",
+      "protein": false
+    },
+    {
+      "name": "Turnip greens",
+      "base": "turnip greens",
+      "aliases": [
+        "turnip greens",
+        "greens"
+      ],
+      "carbs": 6.3,
+      "fiber": 5.1,
+      "net": 1.2,
+      "serving": "1 cup (145 g)",
+      "fdcId": 2709634,
+      "fdcName": "Turnip greens, fresh, cooked, no added fat",
+      "protein": false
+    },
+    {
+      "name": "Collard greens",
+      "base": "collard greens",
+      "aliases": [
+        "collard greens",
+        "collards"
+      ],
+      "carbs": 7.6,
+      "fiber": 5.7,
+      "net": 2,
+      "serving": "1 cup (135 g)",
+      "fdcId": 2709579,
+      "fdcName": "Collards, NS as to form, cooked",
+      "protein": false
+    },
+    {
+      "name": "Celery",
+      "base": "celery",
+      "aliases": [
+        "celery"
+      ],
+      "carbs": 4,
+      "fiber": 1.9,
+      "net": 2.1,
+      "serving": "1 cup (120 g)",
+      "fdcId": 2709778,
+      "fdcName": "Celery, raw",
+      "protein": false
+    },
+    {
+      "name": "Spinach",
+      "base": "spinach",
+      "aliases": [
+        "spinach",
+        "cooked spinach",
+        "steamed spinach"
+      ],
+      "carbs": 5.6,
+      "fiber": 3.3,
+      "net": 2.2,
+      "serving": "1 cup (185 g)",
+      "fdcId": 2709620,
+      "fdcName": "Spinach, NS as to form, cooked",
+      "protein": false
+    },
+    {
+      "name": "Gravy",
+      "base": "gravy",
+      "aliases": [
+        "gravy",
+        "brown gravy",
+        "side of gravy"
+      ],
+      "carbs": 2.9,
+      "fiber": 0.2,
+      "net": 2.6,
+      "serving": "1/4 cup (60 g)",
+      "fdcId": 2707149,
+      "fdcName": "Gravy, NFS",
+      "protein": false
+    },
+    {
+      "name": "Avocado",
+      "base": "avocado",
+      "aliases": [
+        "avocado"
+      ],
+      "carbs": 12.8,
+      "fiber": 10.1,
+      "net": 2.7,
+      "serving": "1 cup (150 g)",
+      "fdcId": 2709223,
+      "fdcName": "Avocado, raw",
+      "protein": false
+    },
+    {
+      "name": "Cucumber",
+      "base": "cucumber",
+      "aliases": [
+        "cucumber",
+        "cucumbers"
+      ],
+      "carbs": 3.5,
+      "fiber": 0.6,
+      "net": 2.9,
+      "serving": "1 cup (120 g)",
+      "fdcId": 2709784,
+      "fdcName": "Cucumber, raw",
+      "protein": false
+    },
+    {
+      "name": "Side salad",
+      "base": "side salad",
+      "aliases": [
+        "side salad",
+        "garden salad",
+        "house salad",
+        "green salad",
+        "salad"
+      ],
+      "carbs": 4.3,
+      "fiber": 1.4,
+      "net": 2.9,
+      "serving": "1 side salad (94 g)",
+      "fdcId": 2709822,
+      "fdcName": "Lettuce, salad with assorted vegetables including tomatoes and/or carrots, no dressing",
+      "protein": false
+    },
+    {
+      "name": "Asparagus",
+      "base": "asparagus",
+      "aliases": [
+        "asparagus",
+        "steamed asparagus"
+      ],
+      "carbs": 7.5,
+      "fiber": 4.1,
+      "net": 3.4,
+      "serving": "1 cup (185 g)",
+      "fdcId": 2709837,
+      "fdcName": "Asparagus, NS as to form, cooked",
+      "protein": false
+    },
+    {
+      "name": "Mushrooms",
+      "base": "mushrooms",
+      "aliases": [
+        "mushrooms",
+        "sauteed mushrooms",
+        "cooked mushrooms"
+      ],
+      "carbs": 8,
+      "fiber": 3.4,
+      "net": 4.6,
+      "serving": "1 cup (160 g)",
+      "fdcId": 2709938,
+      "fdcName": "Mushrooms, NS as to form, cooked",
+      "protein": false
+    },
+    {
+      "name": "Cauliflower",
+      "base": "cauliflower",
+      "aliases": [
+        "cauliflower",
+        "steamed cauliflower"
+      ],
+      "carbs": 8,
+      "fiber": 3.2,
+      "net": 4.8,
+      "serving": "1 cup (160 g)",
+      "fdcId": 2709899,
+      "fdcName": "Cauliflower, NS as to form, cooked",
+      "protein": false
+    },
+    {
+      "name": "Tomatoes",
+      "base": "tomatoes",
+      "aliases": [
+        "tomatoes",
+        "tomato",
+        "sliced tomatoes",
+        "tomato slices"
+      ],
+      "carbs": 7.3,
+      "fiber": 2.2,
+      "net": 5.1,
+      "serving": "1 cup (180 g)",
+      "fdcId": 2709719,
+      "fdcName": "Tomatoes, raw",
+      "protein": false
+    },
+    {
+      "name": "Cabbage",
+      "base": "cabbage",
+      "aliases": [
+        "cabbage",
+        "cooked cabbage",
+        "steamed cabbage"
+      ],
+      "carbs": 9.9,
+      "fiber": 3.9,
+      "net": 6,
+      "serving": "1 cup (150 g)",
+      "fdcId": 2709889,
+      "fdcName": "Cabbage, green, cooked, no added fat",
+      "protein": false
+    },
+    {
+      "name": "Steamed broccoli",
+      "base": "broccoli",
+      "aliases": [
+        "broccoli",
+        "steamed broccoli",
+        "side of broccoli"
+      ],
+      "carbs": 9.9,
+      "fiber": 3.8,
+      "net": 6.1,
+      "serving": "1 cup (160 g)",
+      "fdcId": 2709644,
+      "fdcName": "Broccoli, cooked, from restaurant",
+      "protein": false
+    },
+    {
+      "name": "Green beans",
+      "base": "green beans",
+      "aliases": [
+        "green beans",
+        "green bean",
+        "string beans"
+      ],
+      "carbs": 10.6,
+      "fiber": 4.3,
+      "net": 6.3,
+      "serving": "1 cup (145 g)",
+      "fdcId": 2709851,
+      "fdcName": "Green beans, cooked, from restaurant",
+      "protein": false
+    },
+    {
+      "name": "Tomato soup",
+      "base": "tomato soup",
+      "aliases": [
+        "tomato soup"
+      ],
+      "carbs": 8.9,
+      "fiber": 2.2,
+      "net": 6.7,
+      "serving": "1 cup (245 g)",
+      "fdcId": 2709757,
+      "fdcName": "Soup, tomato",
+      "protein": false
+    },
+    {
+      "name": "Okra",
+      "base": "okra",
+      "aliases": [
+        "okra",
+        "steamed okra",
+        "cooked okra"
+      ],
+      "carbs": 12.8,
+      "fiber": 5.4,
+      "net": 7.4,
+      "serving": "1 cup (165 g)",
+      "fdcId": 2709946,
+      "fdcName": "Okra, NS as to form, cooked",
+      "protein": false
+    },
+    {
+      "name": "Chicken soup",
+      "base": "chicken soup",
+      "aliases": [
+        "chicken soup",
+        "chicken noodle soup"
+      ],
+      "carbs": 9.9,
+      "fiber": 2,
+      "net": 7.9,
+      "serving": "1 cup (245 g)",
+      "fdcId": 2707134,
+      "fdcName": "Soup, chicken",
+      "protein": false
+    },
+    {
+      "name": "Brussels sprouts",
+      "base": "brussels sprouts",
+      "aliases": [
+        "brussels sprouts",
+        "brussel sprouts"
+      ],
+      "carbs": 14.4,
+      "fiber": 6.1,
+      "net": 8.4,
+      "serving": "1 cup (160 g)",
+      "fdcId": 2709883,
+      "fdcName": "Brussels sprouts, NS as to form, cooked",
+      "protein": false
+    },
+    {
+      "name": "Beets",
+      "base": "beets",
+      "aliases": [
+        "beets",
+        "cooked beets"
+      ],
+      "carbs": 12.2,
+      "fiber": 3,
+      "net": 9.3,
+      "serving": "1 cup (175 g)",
+      "fdcId": 2709874,
+      "fdcName": "Beets, NS as to form, cooked",
+      "protein": false
+    },
+    {
+      "name": "Coleslaw",
+      "base": "coleslaw",
+      "aliases": [
+        "coleslaw",
+        "cole slaw",
+        "slaw"
+      ],
+      "carbs": 11.4,
+      "fiber": 2.1,
+      "net": 9.4,
+      "serving": "1 side (110 g)",
+      "fdcId": 2709815,
+      "fdcName": "Coleslaw",
+      "protein": false
+    },
+    {
+      "name": "Vegetable soup",
+      "base": "vegetable soup",
+      "aliases": [
+        "vegetable soup",
+        "veggie soup"
+      ],
+      "carbs": 12.4,
+      "fiber": 2.5,
+      "net": 10,
+      "serving": "1 cup (245 g)",
+      "fdcId": 2710113,
+      "fdcName": "Soup, vegetable",
+      "protein": false
+    },
+    {
+      "name": "Refried beans",
+      "base": "refried beans",
+      "aliases": [
+        "refried beans"
+      ],
+      "carbs": 21.2,
+      "fiber": 10.1,
+      "net": 11.1,
+      "serving": "1 side (130 g)",
+      "fdcId": 2707397,
+      "fdcName": "Refried beans, from fast food / restaurant",
+      "protein": false
+    },
+    {
+      "name": "Carrots",
+      "base": "carrots",
+      "aliases": [
+        "carrots",
+        "cooked carrots",
+        "steamed carrots"
+      ],
+      "carbs": 16.3,
+      "fiber": 5,
+      "net": 11.4,
+      "serving": "1 cup (160 g)",
+      "fdcId": 2709663,
+      "fdcName": "Carrots, cooked, from restaurant",
+      "protein": false
+    },
+    {
+      "name": "Toast",
+      "base": "toast",
+      "aliases": [
+        "toast",
+        "white toast"
+      ],
+      "carbs": 13.5,
+      "fiber": 0.6,
+      "net": 12.9,
+      "serving": "1 slice (25 g)",
+      "fdcId": 2707599,
+      "fdcName": "Bread, white, toasted",
+      "protein": false
+    },
+    {
+      "name": "Winter squash",
+      "base": "winter squash",
+      "aliases": [
+        "winter squash",
+        "squash",
+        "butternut squash"
+      ],
+      "carbs": 19.8,
+      "fiber": 6.3,
+      "net": 13.5,
+      "serving": "1 cup (225 g)",
+      "fdcId": 2709694,
+      "fdcName": "Winter squash, cooked, no added fat",
+      "protein": false
+    },
+    {
+      "name": "Green peas",
+      "base": "green peas",
+      "aliases": [
+        "peas",
+        "green peas",
+        "sweet peas"
+      ],
+      "carbs": 23.6,
+      "fiber": 9.2,
+      "net": 14.4,
+      "serving": "1 cup (165 g)",
+      "fdcId": 2709958,
+      "fdcName": "Green peas, cooked, from restaurant",
+      "protein": false
+    },
+    {
+      "name": "Fruit cup",
+      "base": "fruit cup",
+      "aliases": [
+        "fruit cup",
+        "fruit cocktail",
+        "mixed fruit",
+        "fresh fruit"
+      ],
+      "carbs": 15.9,
+      "fiber": 1,
+      "net": 14.9,
+      "serving": "1 fruit cup (113 g)",
+      "fdcId": 2709289,
+      "fdcName": "Fruit cocktail, canned, NFS",
+      "protein": false
+    },
+    {
+      "name": "Ham and bean soup",
+      "base": "ham and bean soup",
+      "aliases": [
+        "ham and bean soup",
+        "ham & bean soup",
+        "ham bean soup",
+        "bean soup with ham",
+        "bean and ham soup"
+      ],
+      "carbs": 25.5,
+      "fiber": 8.9,
+      "net": 16.6,
+      "serving": "1 cup (255 g)",
+      "fdcId": 2707457,
+      "fdcName": "Soup, bean, with meat",
+      "protein": false
+    },
+    {
+      "name": "Pancakes",
+      "base": "pancakes",
+      "aliases": [
+        "pancakes",
+        "pancake",
+        "hotcakes",
+        "hotcake"
+      ],
+      "carbs": 17.6,
+      "fiber": 1.1,
+      "net": 16.6,
+      "serving": "1 medium pancake (50 g)",
+      "fdcId": 2708294,
+      "fdcName": "Pancakes, NFS",
+      "protein": false
+    },
+    {
+      "name": "Mixed vegetables",
+      "base": "mixed vegetables",
+      "aliases": [
+        "mixed vegetables",
+        "mixed veggies",
+        "vegetable medley"
+      ],
+      "carbs": 22.9,
+      "fiber": 6.3,
+      "net": 16.7,
+      "serving": "1 cup (185 g)",
+      "fdcId": 2710012,
+      "fdcName": "Classic mixed vegetables, cooked, from restaurant",
+      "protein": false
+    },
+    {
+      "name": "Home fries",
+      "base": "home fries",
+      "aliases": [
+        "home fries",
+        "home fry",
+        "homefries",
+        "home fried potatoes"
+      ],
+      "carbs": 18.4,
+      "fiber": 1.6,
+      "net": 16.8,
+      "serving": "1 side (100 g)",
+      "fdcId": 2709472,
+      "fdcName": "Potato, home fries, NFS",
+      "protein": false
+    },
+    {
+      "name": "Chili",
+      "base": "chili",
+      "aliases": [
+        "chili",
+        "bowl of chili"
+      ],
+      "carbs": 26,
+      "fiber": 7.6,
+      "net": 18.4,
+      "serving": "1 cup (255 g)",
+      "fdcId": 2706373,
+      "fdcName": "Chili, NFS",
+      "protein": false
+    },
+    {
+      "name": "Fried okra",
+      "base": "fried okra",
+      "aliases": [
+        "fried okra"
+      ],
+      "carbs": 20.2,
+      "fiber": 1.4,
+      "net": 18.7,
+      "serving": "1 cup (90 g)",
+      "fdcId": 2710054,
+      "fdcName": "Fried okra",
+      "protein": false
+    },
+    {
+      "name": "Hash browns",
+      "base": "hash browns",
+      "aliases": [
+        "hash browns",
+        "hash brown",
+        "hashbrowns",
+        "hashbrown"
+      ],
+      "carbs": 22.6,
+      "fiber": 2.6,
+      "net": 20,
+      "serving": "1 side (80 g)",
+      "fdcId": 2709477,
+      "fdcName": "Potato, hash brown, NFS",
+      "protein": false
+    },
+    {
+      "name": "Mashed potatoes",
+      "base": "mashed potatoes",
+      "aliases": [
+        "mashed potatoes",
+        "mashed potato",
+        "mashed taters",
+        "mash potatoes",
+        "mashed potatos",
+        "mashed"
+      ],
+      "carbs": 22,
+      "fiber": 1.5,
+      "net": 20.5,
+      "serving": "1 side (125 g)",
+      "fdcId": 2709492,
+      "fdcName": "Potato, mashed, NFS",
+      "protein": false
+    },
+    {
+      "name": "Dinner roll",
+      "base": "dinner roll",
+      "aliases": [
+        "dinner roll",
+        "roll",
+        "bread roll"
+      ],
+      "carbs": 21.5,
+      "fiber": 0.8,
+      "net": 20.8,
+      "serving": "1 roll (43 g)",
+      "fdcId": 2707654,
+      "fdcName": "Roll, white, soft",
+      "protein": false
+    },
+    {
+      "name": "Stuffing",
+      "base": "stuffing",
+      "aliases": [
+        "stuffing",
+        "dressing",
+        "bread stuffing"
+      ],
+      "carbs": 21.7,
+      "fiber": 0.9,
+      "net": 20.8,
+      "serving": "1 side (100 g)",
+      "fdcId": 2707687,
+      "fdcName": "Bread stuffing",
+      "protein": false
+    },
+    {
+      "name": "Potato salad",
+      "base": "potato salad",
+      "aliases": [
+        "potato salad"
+      ],
+      "carbs": 23.9,
+      "fiber": 1.8,
+      "net": 22.1,
+      "serving": "1 side (138 g)",
+      "fdcId": 2709542,
+      "fdcName": "Potato salad, from restaurant",
+      "protein": false
+    },
+    {
+      "name": "Baked beans",
+      "base": "baked beans",
+      "aliases": [
+        "baked beans"
+      ],
+      "carbs": 28.1,
+      "fiber": 5.7,
+      "net": 22.4,
+      "serving": "1 side (130 g)",
+      "fdcId": 2707390,
+      "fdcName": "Baked beans",
+      "protein": false
+    },
+    {
+      "name": "Sweet potato",
+      "base": "sweet potato",
+      "aliases": [
+        "sweet potato",
+        "baked sweet potato",
+        "sweet potatoes"
+      ],
+      "carbs": 27,
+      "fiber": 4.7,
+      "net": 22.4,
+      "serving": "1 medium (150 g)",
+      "fdcId": 2709699,
+      "fdcName": "Sweet potato, baked, no added fat",
+      "protein": false
+    },
+    {
+      "name": "Fries",
+      "base": "fries",
+      "aliases": [
+        "fries",
+        "french fries",
+        "frites",
+        "steak fries"
+      ],
+      "carbs": 25.5,
+      "fiber": 2,
+      "net": 23.5,
+      "serving": "1 side (110 g)",
+      "fdcId": 2709456,
+      "fdcName": "Potato, french fries, NFS",
+      "protein": false
+    },
+    {
+      "name": "Hushpuppies",
+      "base": "hushpuppies",
+      "aliases": [
+        "hushpuppies",
+        "hush puppy",
+        "hushpuppies"
+      ],
+      "carbs": 26.5,
+      "fiber": 1.9,
+      "net": 24.6,
+      "serving": "3 hush puppies (66 g)",
+      "fdcId": 2707819,
+      "fdcName": "Hush puppy",
+      "protein": false
+    },
+    {
+      "name": "Corn",
+      "base": "corn",
+      "aliases": [
+        "corn",
+        "side corn",
+        "whole kernel corn"
+      ],
+      "carbs": 30.1,
+      "fiber": 3.2,
+      "net": 26.9,
+      "serving": "1 cup (170 g)",
+      "fdcId": 2709909,
+      "fdcName": "Corn, cooked, from restaurant",
+      "protein": false
+    },
+    {
+      "name": "Applesauce",
+      "base": "applesauce",
+      "aliases": [
+        "applesauce",
+        "apple sauce"
+      ],
+      "carbs": 30.1,
+      "fiber": 2.7,
+      "net": 27.4,
+      "serving": "1 cup (245 g)",
+      "fdcId": 2709217,
+      "fdcName": "Applesauce, unsweetened",
+      "protein": false
+    },
+    {
+      "name": "Biscuit",
+      "base": "biscuit",
+      "aliases": [
+        "biscuit",
+        "biscuits"
+      ],
+      "carbs": 30,
+      "fiber": 1.8,
+      "net": 28.2,
+      "serving": "1 biscuit (70 g)",
+      "fdcId": 2707803,
+      "fdcName": "Biscuit, from fast food / restaurant",
+      "protein": false
+    },
+    {
+      "name": "Sweet potato fries",
+      "base": "sweet potato fries",
+      "aliases": [
+        "sweet potato fries",
+        "sweet potato fry"
+      ],
+      "carbs": 33.7,
+      "fiber": 5.4,
+      "net": 28.3,
+      "serving": "1 side (90 g)",
+      "fdcId": 2709709,
+      "fdcName": "Sweet potato fries, NFS",
+      "protein": false
+    },
+    {
+      "name": "Garlic bread",
+      "base": "garlic bread",
+      "aliases": [
+        "garlic bread"
+      ],
+      "carbs": 32.9,
+      "fiber": 2,
+      "net": 30.9,
+      "serving": "1 slice (79 g)",
+      "fdcId": 2707626,
+      "fdcName": "Garlic bread, NFS",
+      "protein": false
+    },
+    {
+      "name": "Cornbread",
+      "base": "cornbread",
+      "aliases": [
+        "cornbread",
+        "corn bread"
+      ],
+      "carbs": 32.7,
+      "fiber": 1.4,
+      "net": 31.3,
+      "serving": "1 piece (60 g)",
+      "fdcId": 2707810,
+      "fdcName": "Cornbread, prepared from mix",
+      "protein": false
+    },
+    {
+      "name": "Grits",
+      "base": "grits",
+      "aliases": [
+        "grits"
+      ],
+      "carbs": 34.6,
+      "fiber": 1.9,
+      "net": 32.6,
+      "serving": "1 cup (240 g)",
+      "fdcId": 2708371,
+      "fdcName": "Grits, instant, made with water, fat added",
+      "protein": false
+    },
+    {
+      "name": "Biscuits and gravy",
+      "base": "biscuits and gravy",
+      "aliases": [
+        "biscuits and gravy",
+        "biscuit and gravy",
+        "biscuits & gravy",
+        "sausage gravy and biscuits"
+      ],
+      "carbs": 37.4,
+      "fiber": 1.8,
+      "net": 35.6,
+      "serving": "1 biscuit with gravy (220 g)",
+      "fdcId": 2708744,
+      "fdcName": "Biscuit with gravy",
+      "protein": false
+    },
+    {
+      "name": "Rice",
+      "base": "rice",
+      "aliases": [
+        "rice",
+        "white rice",
+        "side of rice"
+      ],
+      "carbs": 44.2,
+      "fiber": 0.6,
+      "net": 43.6,
+      "serving": "1 cup (158 g)",
+      "fdcId": 2708408,
+      "fdcName": "Rice, white, cooked, no added fat",
+      "protein": false
+    },
+    {
+      "name": "Onion rings",
+      "base": "onion rings",
+      "aliases": [
+        "onion rings",
+        "onion ring"
+      ],
+      "carbs": 47.9,
+      "fiber": 3.1,
+      "net": 44.8,
+      "serving": "1 side (120 g)",
+      "fdcId": 2710055,
+      "fdcName": "Fried onion rings",
+      "protein": false
+    },
+    {
+      "name": "Mac and cheese",
+      "base": "mac and cheese",
+      "aliases": [
+        "mac and cheese",
+        "mac & cheese",
+        "mac n cheese",
+        "macaroni and cheese",
+        "mac n' cheese"
+      ],
+      "carbs": 53.1,
+      "fiber": 2.8,
+      "net": 50.4,
+      "serving": "1 cup (230 g)",
+      "fdcId": 2708811,
+      "fdcName": "Macaroni or noodles with cheese",
+      "protein": false
+    },
+    {
+      "name": "Baked potato",
+      "base": "baked potato",
+      "aliases": [
+        "baked potato",
+        "baked potatoes",
+        "jacket potato"
+      ],
+      "carbs": 61,
+      "fiber": 4.3,
+      "net": 56.7,
+      "serving": "1 medium (285 g)",
+      "fdcId": 2709383,
+      "fdcName": "Potato, baked, NFS",
+      "protein": false
+    }
   ]
 }
 ;
@@ -17399,7 +18280,7 @@ var AW = (function (LC) {
 });
 if (typeof module !== "undefined" && module.exports) module.exports = AW;
 
-// v7.1: food chooser - parse a list of items, look up net carbs (restaurant official sides first, else USDA typical servings). Never invent a number.
+// v7.2: food chooser - parse a list of items, look up net carbs (restaurant official sides first, else USDA typical servings). Never invent a number.
 var SIDES = (function (DATA) {
   "use strict";
   var PAGE = 10;
@@ -17559,29 +18440,62 @@ var SIDES = (function (DATA) {
     return an < bn ? a : b;
   }
 
+
+  function cleanUsdaName(s) {
+    s = String(s || "");
+    s = s.replace(/,?\s*NS as to[^,]*/gi, "");
+    s = s.replace(/,?\s*\bNFS\b/gi, "");
+    s = s.replace(/,?\s*from (?:the )?(?:restaurant|fast food)(?:\s*\/\s*(?:fast food|restaurant))?/gi, "");
+    s = s.replace(/\bQuantity not specified\b/gi, "");
+    s = s.replace(/\s+,/g, ",").replace(/,{2,}/g, ",").replace(/^[,\s]+|[,\s]+$/g, "").replace(/\s+/g, " ").trim();
+    return s;
+  }
+
+  function cleanServing(s) {
+    s = String(s || "");
+    s = s.replace(/Quantity not specified/gi, "1 serving");
+    s = s.replace(/,?\s*NS as to[^)]*/gi, "");
+    s = s.replace(/\s{2,}/g, " ").replace(/\s+\)/g, ")").replace(/\(\s+/g, "(").trim();
+    return s;
+  }
+
+  function friendlyName(item) {
+    if (!item) return "";
+    if (item.displayName) return item.displayName;
+    var n = item.name || "";
+    if (n && !/NS as to|Quantity not specified|, NFS\b/i.test(n) && item.fdcName && n !== item.fdcName) return n;
+    return cleanUsdaName(item.fdcName || n) || n;
+  }
+
   function toRow(item, kind, catalog, query, score) {
-    var src, srcKind;
+    var src, srcKind, name = item.name, serving = item.serving || "", usdaName = "";
     if (kind === "restaurant") {
       srcKind = "restaurant";
       src = catalog && catalog.source ? catalog.source : "this restaurant";
     } else {
       srcKind = "usda";
       src = USDA_LABEL;
+      name = friendlyName(item) || item.name;
+      serving = cleanServing(serving);
+      usdaName = cleanUsdaName(item.fdcName || item.name || "");
+      if (!usdaName || norm(usdaName) === norm(name)) usdaName = "";
     }
     return {
       query: query,
-      name: item.name,
+      name: name,
       net: item.net,
       carbs: item.carbs,
       fiber: item.fiber,
-      serving: item.serving,
+      serving: serving,
       source: src,
       sourceKind: srcKind,
       protein: !!item.protein,
       fiberNote: item.fiberNote || "",
       suggestions: [],
       score: typeof score === "number" ? score : 0,
-      tokensCovered: true
+      tokensCovered: true,
+      usdaName: usdaName,
+      base: item.base || ""
     };
   }
 
@@ -17624,12 +18538,16 @@ var SIDES = (function (DATA) {
     if (!q) return notFound(q, allLists(restaurantName));
     var lists = allLists(restaurantName);
     var r = lists.items.length ? bestIn(lists.items, q) : { item: null, score: 0 };
+    var common = (DATA && DATA.commonSides) || [];
+    var c = common.length ? bestIn(common, q) : { item: null, score: 0 };
     var u = bestIn(lists.usda, q);
     if (r.item && r.score >= 50) return toRow(r.item, "restaurant", lists.catalog, q, r.score);
+    if (c.item && c.score >= 50 && c.score + 10 >= (u.score || 0)) return toRow(c.item, "usda", null, q, c.score);
     if (u.item && u.score >= 50) return toRow(u.item, "usda", null, q, u.score);
     var miss = notFound(q, lists);
     if (r.item && r.score >= 40) miss.suggestions = [r.item.name].concat(miss.suggestions).filter(function (n, i, a) { return a.indexOf(n) === i; }).slice(0, 3);
-    miss.score = Math.max(r.score || 0, u.score || 0);
+    else if (c.item && c.score >= 40) miss.suggestions = [c.item.name].concat(miss.suggestions).filter(function (n, i, a) { return a.indexOf(n) === i; }).slice(0, 3);
+    miss.score = Math.max(r.score || 0, c.score || 0, u.score || 0);
     return miss;
   }
 
@@ -17793,19 +18711,12 @@ var SIDES = (function (DATA) {
     return Promise.all(qs.map(function (q) { return lookupAsync(q, restaurantName); })).then(sortRows);
   }
 
-  var DEFAULT_SIDE_RE = /soup|salad|potato|fries|hash brown|home fries|coleslaw|cole slaw|green bean|broccoli|carrot|\bcorn\b|\brice\b|toast|biscuit|pancake|hotcake|grits|applesauce|apple sauce|fruit cocktail|fruit cup|okra|asparagus|spinach|cauliflower|cabbage|macaroni or noodles with cheese|gravy|onion ring|refried bean|baked bean|dinner roll|cornbread|hushpuppy|mashed|side salad|colslaw/;
-  var DEFAULT_DENY_RE = /\b(oil|lard|tallow|shortening|alcohol|beer|wine|brandy|whiskey|vodka|rum|gin|tequila|liqueur|liquor|animal fat|drippings)\b|armadillo|\bbear\b|beaver|bison|caribou|opossum|squirrel|venison|elk,|moose|meatless/i;
-  function isDefaultSide(it) {
-    if (!it || it.protein) return false;
-    return it.defaultSide === true;
-  }
-
   function defaultList(restaurantName) {
     var lists = allLists(restaurantName);
     var restaurant = !!lists.items.length;
-    var pool = restaurant ? lists.items : lists.usda;
+    var pool = restaurant ? lists.items : ((DATA && DATA.commonSides) || []);
     var kind = restaurant ? "restaurant" : "usda";
-    return pool.filter(function (it) { return !it.protein && (restaurant || isDefaultSide(it)); })
+    return pool.filter(function (it) { return !it.protein; })
       .slice()
       .sort(function (a, b) { return a.net - b.net || String(a.name).localeCompare(String(b.name)); })
       .map(function (it) { return toRow(it, kind, lists.catalog, it.name, 100); });
@@ -17823,7 +18734,10 @@ var SIDES = (function (DATA) {
     catalogName: catalogName,
     norm: norm,
     scoreAgainst: scoreAgainst,
-    searchUsdaLive: searchUsdaLive
+    searchUsdaLive: searchUsdaLive,
+    cleanUsdaName: cleanUsdaName,
+    cleanServing: cleanServing,
+    friendlyName: friendlyName
   };
   Object.defineProperty(api, "searchUsdaLiveImpl", {
     get: function () { return searchUsdaLiveImpl; },
@@ -18101,6 +19015,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
       else if (r.sourceKind === "usda") src = (r.serving ? r.serving + " · " : "") + (r.source || "USDA typical, not this restaurant");
       else src = (r.serving ? r.serving + " · " : "") + (r.source || "this restaurant");
       row.appendChild(el("div", "src", src));
+      if (r.sourceKind === "usda" && r.usdaName)
+        row.appendChild(el("div", "usda", r.usdaName));
       if (r.sourceKind === "none" && r.suggestions && r.suggestions.length)
         row.appendChild(el("div", "sug", "Did you mean: " + r.suggestions.join(", ")));
       into.appendChild(row);
