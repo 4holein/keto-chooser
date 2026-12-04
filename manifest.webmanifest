@@ -1,6 +1,6 @@
 {
-  "name": "Low-carb chooser",
-  "short_name": "Low-carb",
+  "name": "Carb Chooser",
+  "short_name": "Carb Chooser",
   "description": "Keto / low-carb orders, Ann Arbor, Monroe, Toledo, Findlay, north to Eureka Rd, Nashville TN, northern Michigan and Ontario Canada, plus map search for anywhere else",
   "start_url": "./index.html",
   "scope": "./",
