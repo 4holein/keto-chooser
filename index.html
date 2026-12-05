@@ -115,7 +115,7 @@ a.dbtn.maps{background:transparent;color:var(--acc)}
 </head>
 <body>
 <main>
-<h1>Carb Chooser <span class="ver" id="ver">v7.3</span></h1>
+<h1>Carb Chooser <span class="ver" id="ver">v7.4</span></h1>
 <form id="form" autocomplete="off">
   <button id="mic" type="button" aria-label="Speak" title="Speak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
   <div id="qwrap">
@@ -142,7 +142,8 @@ var SIDES_DATA = {
     "crackerBarrel": "Cracker Barrel Nutrition Guide, applicable as of 10/22/24 (CBOCS Properties, Inc.). Individual-side calories for mashed potatoes (220) and corn (170) still match crackerbarrel.com/menu/individual-sides as of Dec 2026. Official full-nutrient PDF on crackerbarrel.com/nutrition was behind a bot check from this environment; values are from that CBOCS-produced guide. Net carbs = total carbohydrate minus dietary fiber. When the guide lists fiber as 'less than 1', fiber is treated as 0 so net carbs are not understated.",
     "bobEvans": "Bob Evans official nutrition guides: Shareables, Sides & Bakery, Fall 2025 (dated 4/23/2025); Lunch & Dinner, Fall 2024 (dated 5/20/2024); Breakfast, Spring FY2027 (dated 1/21/2026). PDFs hosted on Bob Evans' website CDN (assets.ctfassets.net). Golden Brown Home Fries: 21g carbs, 2g fiber, 19g net, 180 cal in both the Fall 2025 sides guide and the Spring FY2027 breakfast guide. The current bobevans.com menu lists this side at 250 cal; a matching official full-nutrient PDF for the 250-cal figure was not found, so carb and fiber come from the official guides. Hashbrowns (breakfast side) is 22g carbs, 2g fiber, 200 cal; Shredded Hash Browns (farmhouse side) is 28g carbs, 3g fiber, 180 cal. Mashed potatoes on the official sides list is Mashed Potatoes & Chicken Gravy (18g carbs, 1g fiber, 17g net, 160 cal). Sausage Gravy and Biscuits is the official cup of sausage gravy (15g carbs, 0 fiber, 240 cal) plus 2 biscuits (53g carbs, 1g fiber, 440 cal). Ham & Bean soup is not listed in these official guides.",
     "usda": "USDA FoodData Central, Survey (FNDDS) 2021-2023 (FoodData_Central_survey_food_json_2024-10-31). Per-serving amounts use a typical household measure or quantity-not-specified portion from FNDDS (for french fries, a medium fast-food order is preferred over a 60 g cup). Labeled in the app as USDA typical, not this restaurant. When the bundled subset has no strong match and the device is online, the app also searches the live FoodData Central API (api.nal.usda.gov, DEMO_KEY). There is no keyless path; DEMO_KEY is USDA's public demo key (about 30 requests per hour and 50 per day per IP). Live search is skipped or ignored on network errors and HTTP 429.",
-    "commonSides": "Curated empty-Enter default list for restaurants without an official catalog: one representative FNDDS 2021-2023 entry per common restaurant side, shown with a friendly name and a household measure (1 cup, 1 side, 1 slice, etc.). Gram weights and nutrients are from the official survey file; labels never use raw FNDDS wording such as 'NS as to' or 'Quantity not specified'."
+    "commonSides": "Curated empty-Enter default list for restaurants without an official catalog: one representative FNDDS 2021-2023 entry per common restaurant side, shown with a friendly name and a household measure (1 cup, 1 side, 1 slice, etc.). Gram weights and nutrients are from the official survey file; labels never use raw FNDDS wording such as 'NS as to' or 'Quantity not specified'.",
+    "awUs": "A&W official US Nutrition & Allergen Information sheet (PDF, created January 2, 2025) from backend.awrestaurants.com, linked from awrestaurants.com/nutrition/. Carbs and fiber as published; net = carbs minus fiber. Mama Burger, Teen Burger, and Baby Burger are not on this US sheet (A&W Canada names)."
   },
   "andCompounds": [
     "mac and cheese",
@@ -1138,6 +1139,1841 @@ var SIDES_DATA = {
           "serving": "cup of sausage gravy and 2 biscuits",
           "protein": false,
           "kcal": 680
+        }
+      ]
+    },
+    "A&W": {
+      "source": "A&W official",
+      "sourceUrl": "https://backend.awrestaurants.com/sites/default/files/2025-01/A&W%20Nutritional%20Fact%20Sheet%202025.pdf",
+      "sourceNote": "A&W Nutrition & Allergen Information, ©2025 A&W Restaurants, Inc., dated January 2, 2025 (US restaurants, awrestaurants.com). Not A&W Canada.",
+      "items": [
+        {
+          "name": "1 Pc. Hand-Breaded Chicken Tenders",
+          "aliases": [
+            "1 Pc Hand-Breaded Chicken Tenders",
+            "1 Pc. Hand-Breaded Chicken Tenders",
+            "1 chicken tender"
+          ],
+          "carbs": 2,
+          "fiber": 0,
+          "net": 2,
+          "serving": "1 pc. (52 g)",
+          "protein": true,
+          "kcal": 90,
+          "grams": 52
+        },
+        {
+          "name": "3 Pc. Hand-Breaded Chicken Tenders",
+          "aliases": [
+            "3 Pc Hand-Breaded Chicken Tenders",
+            "3 Pc. Hand-Breaded Chicken Tenders",
+            "3 pc chicken tenders",
+            "3 piece chicken tenders",
+            "chicken strips",
+            "chicken tender",
+            "chicken tenders",
+            "hand-breaded chicken tenders",
+            "tenders"
+          ],
+          "carbs": 5,
+          "fiber": 1,
+          "net": 4,
+          "serving": "3 pc. (156 g)",
+          "protein": true,
+          "kcal": 260,
+          "grams": 156
+        },
+        {
+          "name": "3 Piece Chicken Strips - Freezer to Fryer",
+          "aliases": [
+            "3 Piece Chicken Strips - Freezer to Fryer"
+          ],
+          "carbs": 29,
+          "fiber": 2,
+          "net": 27,
+          "serving": "1 serving (176 g)",
+          "protein": true,
+          "kcal": 370,
+          "grams": 176
+        },
+        {
+          "name": "5 Pc. Hand-Breaded Chicken Tenders",
+          "aliases": [
+            "5 Pc Hand-Breaded Chicken Tenders",
+            "5 Pc. Hand-Breaded Chicken Tenders",
+            "5 pc chicken tenders",
+            "5 piece chicken tenders"
+          ],
+          "carbs": 8,
+          "fiber": 2,
+          "net": 6,
+          "serving": "5 pc. (260 g)",
+          "protein": true,
+          "kcal": 430,
+          "grams": 260
+        },
+        {
+          "name": "Grilled Tender - 1 Tender",
+          "aliases": [
+            "Grilled Tender - 1 Tender",
+            "grilled chicken tender",
+            "grilled tender"
+          ],
+          "carbs": 0,
+          "fiber": 0,
+          "net": 0,
+          "serving": "1 serving (73 g)",
+          "protein": true,
+          "kcal": 70,
+          "grams": 73
+        },
+        {
+          "name": "Grilled Tenders - 3 Tenders",
+          "aliases": [
+            "Grilled Tenders - 3 Tenders",
+            "grilled chicken tenders",
+            "grilled tenders"
+          ],
+          "carbs": 0,
+          "fiber": 0,
+          "net": 0,
+          "serving": "1 serving (218 g)",
+          "protein": true,
+          "kcal": 220,
+          "grams": 218
+        },
+        {
+          "name": "Grilled Tenders - 5 Tenders",
+          "aliases": [
+            "Grilled Tenders - 5 Tenders"
+          ],
+          "carbs": 0,
+          "fiber": 0,
+          "net": 0,
+          "serving": "1 serving (363 g)",
+          "protein": true,
+          "kcal": 360,
+          "grams": 363
+        },
+        {
+          "name": "Chicken Club Sandwich - Grilled",
+          "aliases": [
+            "Chicken Club Sandwich - Grilled"
+          ],
+          "carbs": 39,
+          "fiber": 1,
+          "net": 38,
+          "serving": "1 serving (291 g)",
+          "protein": true,
+          "kcal": 440,
+          "grams": 291
+        },
+        {
+          "name": "Chicken Club Sandwich - Hand Breaded",
+          "aliases": [
+            "Chicken Club Sandwich - Hand Breaded"
+          ],
+          "carbs": 43,
+          "fiber": 2,
+          "net": 41,
+          "serving": "1 serving (250 g)",
+          "protein": true,
+          "kcal": 470,
+          "grams": 250
+        },
+        {
+          "name": "Chicken Sandwich - Grilled",
+          "aliases": [
+            "Chicken Sandwich - Grilled"
+          ],
+          "carbs": 40,
+          "fiber": 1,
+          "net": 39,
+          "serving": "1 serving (272 g)",
+          "protein": true,
+          "kcal": 380,
+          "grams": 272
+        },
+        {
+          "name": "Chicken Sandwich - Hand Breaded",
+          "aliases": [
+            "Chicken Sandwich - Hand Breaded"
+          ],
+          "carbs": 43,
+          "fiber": 2,
+          "net": 41,
+          "serving": "1 serving (230 g)",
+          "protein": true,
+          "kcal": 410,
+          "grams": 230
+        },
+        {
+          "name": "Chicken Slider - Grilled",
+          "aliases": [
+            "Chicken Slider - Grilled"
+          ],
+          "carbs": 19,
+          "fiber": 0,
+          "net": 19,
+          "serving": "1 serving (127 g)",
+          "protein": true,
+          "kcal": 200,
+          "grams": 127
+        },
+        {
+          "name": "Chicken Slider - Hand Breaded",
+          "aliases": [
+            "Chicken Slider - Hand Breaded"
+          ],
+          "carbs": 21,
+          "fiber": 0,
+          "net": 21,
+          "serving": "1 serving (106 g)",
+          "protein": true,
+          "kcal": 220,
+          "grams": 106
+        },
+        {
+          "name": "Crispy Chicken Club Sandwich - FTF",
+          "aliases": [
+            "Crispy Chicken Club Sandwich - FTF"
+          ],
+          "carbs": 52,
+          "fiber": 2,
+          "net": 50,
+          "serving": "1 serving (260 g)",
+          "protein": true,
+          "kcal": 540,
+          "grams": 260
+        },
+        {
+          "name": "Crispy Chicken Sandwich FTF",
+          "aliases": [
+            "Crispy Chicken Sandwich FTF"
+          ],
+          "carbs": 51,
+          "fiber": 2,
+          "net": 49,
+          "serving": "1 serving (240 g)",
+          "protein": true,
+          "kcal": 480,
+          "grams": 240
+        },
+        {
+          "name": "BBQ Bacon Crunch Cheeseburger - Double",
+          "aliases": [
+            "BBQ Bacon Crunch Cheeseburger - Double"
+          ],
+          "carbs": 51,
+          "fiber": 1,
+          "net": 50,
+          "serving": "1 double (269 g)",
+          "protein": true,
+          "kcal": 760,
+          "grams": 269
+        },
+        {
+          "name": "BBQ Bacon Crunch Cheeseburger - Single",
+          "aliases": [
+            "BBQ Bacon Crunch Cheeseburger - Single"
+          ],
+          "carbs": 50,
+          "fiber": 1,
+          "net": 49,
+          "serving": "1 single (198 g)",
+          "protein": true,
+          "kcal": 550,
+          "grams": 198
+        },
+        {
+          "name": "Beyond Bacon Cheeseburger",
+          "aliases": [
+            "Beyond Bacon Cheeseburger"
+          ],
+          "carbs": 46,
+          "fiber": 3,
+          "net": 43,
+          "serving": "1 serving (252 g)",
+          "protein": true,
+          "kcal": 510,
+          "grams": 252
+        },
+        {
+          "name": "Beyond Burger",
+          "aliases": [
+            "Beyond Burger"
+          ],
+          "carbs": 51,
+          "fiber": 4,
+          "net": 47,
+          "serving": "1 serving (250 g)",
+          "protein": true,
+          "kcal": 500,
+          "grams": 250
+        },
+        {
+          "name": "Cheeseburger",
+          "aliases": [
+            "Cheeseburger",
+            "cheese burger",
+            "cheeseburger"
+          ],
+          "carbs": 42,
+          "fiber": 1,
+          "net": 41,
+          "serving": "1 serving (175 g)",
+          "protein": true,
+          "kcal": 410,
+          "grams": 175
+        },
+        {
+          "name": "Double Cheeseburger",
+          "aliases": [
+            "Double Cheeseburger"
+          ],
+          "carbs": 42,
+          "fiber": 1,
+          "net": 41,
+          "serving": "1 double (242 g)",
+          "protein": true,
+          "kcal": 600,
+          "grams": 242
+        },
+        {
+          "name": "Hamburger",
+          "aliases": [
+            "Hamburger",
+            "burger",
+            "hamburger"
+          ],
+          "carbs": 41,
+          "fiber": 1,
+          "net": 40,
+          "serving": "1 serving (161 g)",
+          "protein": true,
+          "kcal": 360,
+          "grams": 161
+        },
+        {
+          "name": "Original Bacon Cheeseburger - Double",
+          "aliases": [
+            "Original Bacon Cheeseburger - Double"
+          ],
+          "carbs": 42,
+          "fiber": 2,
+          "net": 40,
+          "serving": "1 double (296 g)",
+          "protein": true,
+          "kcal": 690,
+          "grams": 296
+        },
+        {
+          "name": "Original Bacon Cheeseburger - Single",
+          "aliases": [
+            "Original Bacon Cheeseburger - Single"
+          ],
+          "carbs": 41,
+          "fiber": 2,
+          "net": 39,
+          "serving": "1 single (225 g)",
+          "protein": true,
+          "kcal": 480,
+          "grams": 225
+        },
+        {
+          "name": "Papa Burger - Double",
+          "aliases": [
+            "Papa Burger - Double",
+            "double papa burger",
+            "papa burger - double",
+            "papa burger double"
+          ],
+          "carbs": 42,
+          "fiber": 2,
+          "net": 40,
+          "serving": "1 double (282 g)",
+          "protein": true,
+          "kcal": 650,
+          "grams": 282
+        },
+        {
+          "name": "Papa Burger - Single",
+          "aliases": [
+            "Papa Burger - Single",
+            "original papa burger",
+            "papa",
+            "papa burger",
+            "the papa burger"
+          ],
+          "carbs": 42,
+          "fiber": 2,
+          "net": 40,
+          "serving": "1 Papa Burger, single (214 g)",
+          "protein": true,
+          "kcal": 460,
+          "grams": 214
+        },
+        {
+          "name": "Spicy Papa Burger - Double",
+          "aliases": [
+            "Spicy Papa Burger - Double",
+            "double spicy papa burger",
+            "spicy papa burger double"
+          ],
+          "carbs": 44,
+          "fiber": 2,
+          "net": 42,
+          "serving": "1 double (300 g)",
+          "protein": true,
+          "kcal": 660,
+          "grams": 300
+        },
+        {
+          "name": "Spicy Papa Burger - Single",
+          "aliases": [
+            "Spicy Papa Burger - Single",
+            "spicy papa",
+            "spicy papa burger"
+          ],
+          "carbs": 43,
+          "fiber": 2,
+          "net": 41,
+          "serving": "1 single (233 g)",
+          "protein": true,
+          "kcal": 470,
+          "grams": 233
+        },
+        {
+          "name": "Mushroom Onion Melts - Burger - Double",
+          "aliases": [
+            "Mushroom Onion Melts - Burger - Double"
+          ],
+          "carbs": 39,
+          "fiber": 1,
+          "net": 38,
+          "serving": "1 double (235 g)",
+          "protein": true,
+          "kcal": 590,
+          "grams": 235
+        },
+        {
+          "name": "Mushroom Onion Melts - Burger - Single",
+          "aliases": [
+            "Mushroom Onion Melts - Burger - Single"
+          ],
+          "carbs": 38,
+          "fiber": 1,
+          "net": 37,
+          "serving": "1 single (167 g)",
+          "protein": true,
+          "kcal": 400,
+          "grams": 167
+        },
+        {
+          "name": "Mushroom Onion Melts - Texas Toast Double",
+          "aliases": [
+            "Mushroom Onion Melts - Texas Toast Double"
+          ],
+          "carbs": 35,
+          "fiber": 2,
+          "net": 33,
+          "serving": "1 double (245 g)",
+          "protein": true,
+          "kcal": 640,
+          "grams": 245
+        },
+        {
+          "name": "Mushroom Onion Melts - Texas Toast Single",
+          "aliases": [
+            "Mushroom Onion Melts - Texas Toast Single"
+          ],
+          "carbs": 34,
+          "fiber": 2,
+          "net": 32,
+          "serving": "1 single (175 g)",
+          "protein": true,
+          "kcal": 430,
+          "grams": 175
+        },
+        {
+          "name": "Corn Dog Nuggets - 10 Pc.",
+          "aliases": [
+            "10 pc corn dog nuggets",
+            "10 piece corn dog nuggets",
+            "Corn Dog Nuggets - 10 Pc",
+            "Corn Dog Nuggets - 10 Pc."
+          ],
+          "carbs": 60,
+          "fiber": 12,
+          "net": 48,
+          "serving": "10 pc. (194 g)",
+          "protein": true,
+          "kcal": 540,
+          "grams": 194
+        },
+        {
+          "name": "Corn Dog Nuggets - 5 Pc.",
+          "aliases": [
+            "Corn Dog Nuggets - 5 Pc",
+            "Corn Dog Nuggets - 5 Pc.",
+            "corn dog nugget",
+            "corn dog nuggets",
+            "corndog nuggets"
+          ],
+          "carbs": 30,
+          "fiber": 6,
+          "net": 24,
+          "serving": "5 pc. (97 g)",
+          "protein": true,
+          "kcal": 270,
+          "grams": 97
+        },
+        {
+          "name": "Bacon Cheese Dog",
+          "aliases": [
+            "Bacon Cheese Dog",
+            "bacon cheese dog",
+            "bacon cheesedog"
+          ],
+          "carbs": 29,
+          "fiber": 1,
+          "net": 28,
+          "serving": "1 serving (146 g)",
+          "protein": true,
+          "kcal": 390,
+          "grams": 146
+        },
+        {
+          "name": "Coney Cheese Dog",
+          "aliases": [
+            "Coney Cheese Dog",
+            "cheese coney",
+            "cheese coney dog",
+            "coney cheese dog",
+            "coney dog with cheese"
+          ],
+          "carbs": 31,
+          "fiber": 1,
+          "net": 30,
+          "serving": "1 serving (168 g)",
+          "protein": true,
+          "kcal": 380,
+          "grams": 168
+        },
+        {
+          "name": "Coney Dog",
+          "aliases": [
+            "Coney Dog",
+            "a&w coney dog",
+            "chili dog",
+            "chili hot dog",
+            "coney",
+            "coney dog",
+            "original coney dog"
+          ],
+          "carbs": 29,
+          "fiber": 1,
+          "net": 28,
+          "serving": "1 Coney Dog (139 g)",
+          "protein": true,
+          "kcal": 340,
+          "grams": 139
+        },
+        {
+          "name": "Footlong Coney Cheese Dog",
+          "aliases": [
+            "Footlong Coney Cheese Dog",
+            "footlong coney cheese dog"
+          ],
+          "carbs": 56,
+          "fiber": 1,
+          "net": 55,
+          "serving": "1 serving (335 g)",
+          "protein": true,
+          "kcal": 730,
+          "grams": 335
+        },
+        {
+          "name": "Footlong Coney Dog",
+          "aliases": [
+            "Footlong Coney Dog",
+            "foot long coney dog",
+            "footlong coney",
+            "footlong coney dog"
+          ],
+          "carbs": 52,
+          "fiber": 1,
+          "net": 51,
+          "serving": "1 serving (278 g)",
+          "protein": true,
+          "kcal": 650,
+          "grams": 278
+        },
+        {
+          "name": "Footlong Hot Dog Regular",
+          "aliases": [
+            "Footlong Hot Dog Regular",
+            "foot long hot dog",
+            "footlong hot dog"
+          ],
+          "carbs": 55,
+          "fiber": 0,
+          "net": 55,
+          "serving": "1 serving (250 g)",
+          "protein": true,
+          "kcal": 640,
+          "grams": 250
+        },
+        {
+          "name": "Hot Dog Regular",
+          "aliases": [
+            "Hot Dog Regular",
+            "hot dog",
+            "hotdog",
+            "regular hot dog"
+          ],
+          "carbs": 31,
+          "fiber": 1,
+          "net": 30,
+          "serving": "1 hot dog (125 g)",
+          "protein": true,
+          "kcal": 330,
+          "grams": 125
+        },
+        {
+          "name": "Pork Tenderloin Sandwich",
+          "aliases": [
+            "Pork Tenderloin Sandwich"
+          ],
+          "carbs": 63,
+          "fiber": 2,
+          "net": 61,
+          "serving": "1 serving (242 g)",
+          "protein": true,
+          "kcal": 470,
+          "grams": 242
+        },
+        {
+          "name": "2 Pc. Pub Cod Sandwich",
+          "aliases": [
+            "2 Pc Pub Cod Sandwich",
+            "2 Pc. Pub Cod Sandwich"
+          ],
+          "carbs": 85,
+          "fiber": 3,
+          "net": 82,
+          "serving": "2 pc. (364 g)",
+          "protein": true,
+          "kcal": 940,
+          "grams": 364
+        },
+        {
+          "name": "Pub Battered Cod A La Carte - 2 Pc.",
+          "aliases": [
+            "Pub Battered Cod A La Carte - 2 Pc",
+            "Pub Battered Cod A La Carte - 2 Pc."
+          ],
+          "carbs": 57,
+          "fiber": 2,
+          "net": 55,
+          "serving": "2 pc. (306 g)",
+          "protein": true,
+          "kcal": 890,
+          "grams": 306
+        },
+        {
+          "name": "Pub Battered Cod A La Carte - 3 Pc.",
+          "aliases": [
+            "Pub Battered Cod A La Carte - 3 Pc",
+            "Pub Battered Cod A La Carte - 3 Pc."
+          ],
+          "carbs": 75,
+          "fiber": 0,
+          "net": 75,
+          "serving": "3 pc. (259 g)",
+          "protein": true,
+          "kcal": 850,
+          "grams": 259
+        },
+        {
+          "name": "Pub Battered Cod Slider",
+          "aliases": [
+            "Pub Battered Cod Slider"
+          ],
+          "carbs": 41,
+          "fiber": 0,
+          "net": 41,
+          "serving": "1 serving (121 g)",
+          "protein": true,
+          "kcal": 360,
+          "grams": 121
+        },
+        {
+          "name": "Shrimp - 16 Pc.",
+          "aliases": [
+            "Shrimp - 16 Pc",
+            "Shrimp - 16 Pc."
+          ],
+          "carbs": 45,
+          "fiber": 3,
+          "net": 42,
+          "serving": "16 pc. (161 g)",
+          "protein": true,
+          "kcal": 480,
+          "grams": 161
+        },
+        {
+          "name": "Cheese Curds, Large 10oz",
+          "aliases": [
+            "Cheese Curds, Large 10oz",
+            "cheese curds large",
+            "large cheese curds"
+          ],
+          "carbs": 44,
+          "fiber": 2,
+          "net": 42,
+          "serving": "10oz (291 g)",
+          "protein": false,
+          "kcal": 1060,
+          "grams": 291
+        },
+        {
+          "name": "Cheese Curds, Small 5oz",
+          "aliases": [
+            "Cheese Curds, Small 5oz",
+            "cheese curd",
+            "cheese curds",
+            "curds",
+            "small cheese curds"
+          ],
+          "carbs": 22,
+          "fiber": 1,
+          "net": 21,
+          "serving": "5oz (146 g)",
+          "protein": false,
+          "kcal": 530,
+          "grams": 146
+        },
+        {
+          "name": "Cheese Fries - Large",
+          "aliases": [
+            "Cheese Fries - Large",
+            "large cheese fries"
+          ],
+          "carbs": 90,
+          "fiber": 9,
+          "net": 81,
+          "serving": "1 serving (299 g)",
+          "protein": false,
+          "kcal": 680,
+          "grams": 299
+        },
+        {
+          "name": "Cheese Fries - Regular",
+          "aliases": [
+            "Cheese Fries - Regular",
+            "cheese fries"
+          ],
+          "carbs": 88,
+          "fiber": 9,
+          "net": 79,
+          "serving": "1 serving (271 g)",
+          "protein": false,
+          "kcal": 640,
+          "grams": 271
+        },
+        {
+          "name": "Chili Cheese Fries - Large",
+          "aliases": [
+            "Chili Cheese Fries - Large",
+            "large chili cheese fries"
+          ],
+          "carbs": 73,
+          "fiber": 7,
+          "net": 66,
+          "serving": "1 serving (298 g)",
+          "protein": false,
+          "kcal": 600,
+          "grams": 298
+        },
+        {
+          "name": "Chili Cheese Fries - Regular",
+          "aliases": [
+            "Chili Cheese Fries - Regular",
+            "chili cheese fries",
+            "chili cheesefries"
+          ],
+          "carbs": 51,
+          "fiber": 5,
+          "net": 46,
+          "serving": "1 serving (198 g)",
+          "protein": false,
+          "kcal": 410,
+          "grams": 198
+        },
+        {
+          "name": "Chili Fries - Large",
+          "aliases": [
+            "Chili Fries - Large",
+            "large chili fries"
+          ],
+          "carbs": 88,
+          "fiber": 8,
+          "net": 80,
+          "serving": "1 serving (271 g)",
+          "protein": false,
+          "kcal": 670,
+          "grams": 271
+        },
+        {
+          "name": "Chili Fries - Regular",
+          "aliases": [
+            "Chili Fries - Regular",
+            "chili fries"
+          ],
+          "carbs": 47,
+          "fiber": 4,
+          "net": 43,
+          "serving": "1 serving (143 g)",
+          "protein": false,
+          "kcal": 350,
+          "grams": 143
+        },
+        {
+          "name": "Coney Cheese Fries - Large",
+          "aliases": [
+            "Coney Cheese Fries - Large",
+            "coney cheese fries"
+          ],
+          "carbs": 68,
+          "fiber": 7,
+          "net": 61,
+          "serving": "1 serving (241 g)",
+          "protein": false,
+          "kcal": 510,
+          "grams": 241
+        },
+        {
+          "name": "Coney Fries - Large",
+          "aliases": [
+            "Coney Fries - Large",
+            "coney fries"
+          ],
+          "carbs": 49,
+          "fiber": 5,
+          "net": 44,
+          "serving": "1 serving (170 g)",
+          "protein": false,
+          "kcal": 370,
+          "grams": 170
+        },
+        {
+          "name": "Fries - Large 5.5oz",
+          "aliases": [
+            "Fries - Large 5.5oz",
+            "large french fries",
+            "large fries"
+          ],
+          "carbs": 61,
+          "fiber": 1,
+          "net": 60,
+          "serving": "5.5oz (157 g)",
+          "protein": false,
+          "kcal": 430,
+          "grams": 157
+        },
+        {
+          "name": "Fries - Regular 4oz",
+          "aliases": [
+            "Fries - Regular 4oz",
+            "french fries",
+            "fries",
+            "fry",
+            "regular fries"
+          ],
+          "carbs": 44,
+          "fiber": 1,
+          "net": 43,
+          "serving": "4oz (115 g)",
+          "protein": false,
+          "kcal": 310,
+          "grams": 115
+        },
+        {
+          "name": "Onion Rings - Large 12 Pc.",
+          "aliases": [
+            "Onion Rings - Large 12 Pc",
+            "Onion Rings - Large 12 Pc.",
+            "large onion rings"
+          ],
+          "carbs": 67,
+          "fiber": 2,
+          "net": 65,
+          "serving": "12 pc. (224 g)",
+          "protein": false,
+          "kcal": 380,
+          "grams": 224
+        },
+        {
+          "name": "Onion Rings - Regular 8 Pc.",
+          "aliases": [
+            "Onion Rings - Regular 8 Pc",
+            "Onion Rings - Regular 8 Pc.",
+            "onion ring",
+            "onion rings",
+            "regular onion rings"
+          ],
+          "carbs": 45,
+          "fiber": 1,
+          "net": 44,
+          "serving": "8 pc. (149 g)",
+          "protein": false,
+          "kcal": 250,
+          "grams": 149
+        },
+        {
+          "name": "Slaw 4oz",
+          "aliases": [
+            "Slaw 4oz",
+            "cole slaw",
+            "cole-slaw",
+            "coleslaw",
+            "colslaw",
+            "slaw"
+          ],
+          "carbs": 9,
+          "fiber": 3,
+          "net": 6,
+          "serving": "4oz (113 g)",
+          "protein": false,
+          "kcal": 130,
+          "grams": 113
+        },
+        {
+          "name": "Chocolate Cone - Kids 4oz",
+          "aliases": [
+            "Chocolate Cone - Kids 4oz"
+          ],
+          "carbs": 36,
+          "fiber": 1,
+          "net": 35,
+          "serving": "4oz (119 g)",
+          "protein": false,
+          "kcal": 220,
+          "grams": 119
+        },
+        {
+          "name": "Chocolate Cone - Regular 5.5oz",
+          "aliases": [
+            "Chocolate Cone - Regular 5.5oz"
+          ],
+          "carbs": 48,
+          "fiber": 1,
+          "net": 47,
+          "serving": "5.5oz (162 g)",
+          "protein": false,
+          "kcal": 293,
+          "grams": 162
+        },
+        {
+          "name": "Vanilla Cone - Kids 4oz",
+          "aliases": [
+            "Vanilla Cone - Kids 4oz"
+          ],
+          "carbs": 30,
+          "fiber": 0,
+          "net": 30,
+          "serving": "4oz (119 g)",
+          "protein": false,
+          "kcal": 206,
+          "grams": 119
+        },
+        {
+          "name": "Vanilla Cone - Regular 5.5oz",
+          "aliases": [
+            "Vanilla Cone - Regular 5.5oz"
+          ],
+          "carbs": 39,
+          "fiber": 0,
+          "net": 39,
+          "serving": "5.5oz (162 g)",
+          "protein": false,
+          "kcal": 274,
+          "grams": 162
+        },
+        {
+          "name": "Float, Diet Root Beer, 16oz",
+          "aliases": [
+            "Float, Diet Root Beer, 16oz"
+          ],
+          "carbs": 22,
+          "fiber": 0,
+          "net": 22,
+          "serving": "16oz (411 g)",
+          "protein": false,
+          "kcal": 159,
+          "grams": 411
+        },
+        {
+          "name": "Float, Diet Root Beer, 20oz",
+          "aliases": [
+            "Float, Diet Root Beer, 20oz",
+            "diet float",
+            "diet root beer float"
+          ],
+          "carbs": 22,
+          "fiber": 0,
+          "net": 22,
+          "serving": "20oz (468 g)",
+          "protein": false,
+          "kcal": 159,
+          "grams": 468
+        },
+        {
+          "name": "Float, Diet Root Beer, 30oz",
+          "aliases": [
+            "Float, Diet Root Beer, 30oz"
+          ],
+          "carbs": 44,
+          "fiber": 0,
+          "net": 44,
+          "serving": "30oz (737 g)",
+          "protein": false,
+          "kcal": 318,
+          "grams": 737
+        },
+        {
+          "name": "Float, Pepsi, Large",
+          "aliases": [
+            "Float, Pepsi, Large"
+          ],
+          "carbs": 116,
+          "fiber": 0,
+          "net": 116,
+          "serving": "1 serving (794 g)",
+          "protein": false,
+          "kcal": 580,
+          "grams": 794
+        },
+        {
+          "name": "Float, Pepsi, Regular",
+          "aliases": [
+            "Float, Pepsi, Regular"
+          ],
+          "carbs": 67,
+          "fiber": 0,
+          "net": 67,
+          "serving": "1 serving (468 g)",
+          "protein": false,
+          "kcal": 321,
+          "grams": 468
+        },
+        {
+          "name": "Float, Pepsi, Small",
+          "aliases": [
+            "Float, Pepsi, Small"
+          ],
+          "carbs": 60,
+          "fiber": 0,
+          "net": 60,
+          "serving": "1 serving (411 g)",
+          "protein": false,
+          "kcal": 296,
+          "grams": 411
+        },
+        {
+          "name": "Float, Root Beer, 16oz",
+          "aliases": [
+            "Float, Root Beer, 16oz",
+            "root beer float 16oz",
+            "small root beer float"
+          ],
+          "carbs": 60,
+          "fiber": 0,
+          "net": 60,
+          "serving": "16oz (411 g)",
+          "protein": false,
+          "kcal": 315,
+          "grams": 411
+        },
+        {
+          "name": "Float, Root Beer, 20oz",
+          "aliases": [
+            "Float, Root Beer, 20oz",
+            "a&w float",
+            "float",
+            "regular root beer float",
+            "root beer float"
+          ],
+          "carbs": 66,
+          "fiber": 0,
+          "net": 66,
+          "serving": "20oz (468 g)",
+          "protein": false,
+          "kcal": 343,
+          "grams": 468
+        },
+        {
+          "name": "Float, Root Beer, 30oz",
+          "aliases": [
+            "Float, Root Beer, 30oz",
+            "large root beer float"
+          ],
+          "carbs": 109,
+          "fiber": 0,
+          "net": 109,
+          "serving": "30oz (737 g)",
+          "protein": false,
+          "kcal": 587,
+          "grams": 737
+        },
+        {
+          "name": "Freeze, Diet Root Beer, 16oz",
+          "aliases": [
+            "Freeze, Diet Root Beer, 16oz"
+          ],
+          "carbs": 37,
+          "fiber": 0,
+          "net": 37,
+          "serving": "16oz (397 g)",
+          "protein": false,
+          "kcal": 272,
+          "grams": 397
+        },
+        {
+          "name": "Freeze, Diet Root Beer, 20oz",
+          "aliases": [
+            "Freeze, Diet Root Beer, 20oz"
+          ],
+          "carbs": 50,
+          "fiber": 0,
+          "net": 50,
+          "serving": "20oz (539 g)",
+          "protein": false,
+          "kcal": 363,
+          "grams": 539
+        },
+        {
+          "name": "Freeze, Diet Root Beer, 30oz",
+          "aliases": [
+            "Freeze, Diet Root Beer, 30oz"
+          ],
+          "carbs": 87,
+          "fiber": 0,
+          "net": 87,
+          "serving": "30oz (822 g)",
+          "protein": false,
+          "kcal": 635,
+          "grams": 822
+        },
+        {
+          "name": "Freeze, Pepsi, Large",
+          "aliases": [
+            "Freeze, Pepsi, Large"
+          ],
+          "carbs": 146,
+          "fiber": 0,
+          "net": 146,
+          "serving": "1 serving (879 g)",
+          "protein": false,
+          "kcal": 848,
+          "grams": 879
+        },
+        {
+          "name": "Freeze, Pepsi, Regular",
+          "aliases": [
+            "Freeze, Pepsi, Regular"
+          ],
+          "carbs": 88,
+          "fiber": 0,
+          "net": 88,
+          "serving": "1 serving (539 g)",
+          "protein": false,
+          "kcal": 500,
+          "grams": 539
+        },
+        {
+          "name": "Freeze, Pepsi, Small",
+          "aliases": [
+            "Freeze, Pepsi, Small"
+          ],
+          "carbs": 65,
+          "fiber": 0,
+          "net": 65,
+          "serving": "1 serving (397 g)",
+          "protein": false,
+          "kcal": 372,
+          "grams": 397
+        },
+        {
+          "name": "Freeze, Root Beer, 16oz",
+          "aliases": [
+            "Freeze, Root Beer, 16oz",
+            "small root beer freeze"
+          ],
+          "carbs": 65,
+          "fiber": 0,
+          "net": 65,
+          "serving": "16oz (397 g)",
+          "protein": false,
+          "kcal": 386,
+          "grams": 397
+        },
+        {
+          "name": "Freeze, Root Beer, 20oz",
+          "aliases": [
+            "Freeze, Root Beer, 20oz",
+            "a&w freeze",
+            "freeze",
+            "root beer freeze"
+          ],
+          "carbs": 88,
+          "fiber": 0,
+          "net": 88,
+          "serving": "20oz (539 g)",
+          "protein": false,
+          "kcal": 519,
+          "grams": 539
+        },
+        {
+          "name": "Freeze, Root Beer, 30oz",
+          "aliases": [
+            "Freeze, Root Beer, 30oz",
+            "large root beer freeze"
+          ],
+          "carbs": 139,
+          "fiber": 0,
+          "net": 139,
+          "serving": "30oz (822 g)",
+          "protein": false,
+          "kcal": 848,
+          "grams": 822
+        },
+        {
+          "name": "Polar Swirl, Cookie Dough, 12oz",
+          "aliases": [
+            "Polar Swirl, Cookie Dough, 12oz"
+          ],
+          "carbs": 93,
+          "fiber": 1,
+          "net": 92,
+          "serving": "12oz (331 g)",
+          "protein": false,
+          "kcal": 672,
+          "grams": 331
+        },
+        {
+          "name": "Polar Swirl, Cookie Dough, 16oz",
+          "aliases": [
+            "Polar Swirl, Cookie Dough, 16oz"
+          ],
+          "carbs": 106,
+          "fiber": 1,
+          "net": 105,
+          "serving": "16oz (388 g)",
+          "protein": false,
+          "kcal": 763,
+          "grams": 388
+        },
+        {
+          "name": "Polar Swirl, Cookie Dough, 20oz",
+          "aliases": [
+            "Polar Swirl, Cookie Dough, 20oz"
+          ],
+          "carbs": 138,
+          "fiber": 1,
+          "net": 137,
+          "serving": "20oz (494 g)",
+          "protein": false,
+          "kcal": 996,
+          "grams": 494
+        },
+        {
+          "name": "Polar Swirl, M&M, 12oz",
+          "aliases": [
+            "Polar Swirl, M&M, 12oz"
+          ],
+          "carbs": 118,
+          "fiber": 2,
+          "net": 116,
+          "serving": "12oz (360 g)",
+          "protein": false,
+          "kcal": 817,
+          "grams": 360
+        },
+        {
+          "name": "Polar Swirl, M&M, 16oz",
+          "aliases": [
+            "Polar Swirl, M&M, 16oz"
+          ],
+          "carbs": 130,
+          "fiber": 2,
+          "net": 128,
+          "serving": "16oz (417 g)",
+          "protein": false,
+          "kcal": 908,
+          "grams": 417
+        },
+        {
+          "name": "Polar Swirl, M&M, 20oz",
+          "aliases": [
+            "Polar Swirl, M&M, 20oz"
+          ],
+          "carbs": 174,
+          "fiber": 3,
+          "net": 171,
+          "serving": "20oz (536 g)",
+          "protein": false,
+          "kcal": 1205,
+          "grams": 536
+        },
+        {
+          "name": "Polar Swirl, Oreo, 12oz",
+          "aliases": [
+            "Polar Swirl, Oreo, 12oz"
+          ],
+          "carbs": 95,
+          "fiber": 1,
+          "net": 94,
+          "serving": "12oz (328 g)",
+          "protein": false,
+          "kcal": 665,
+          "grams": 328
+        },
+        {
+          "name": "Polar Swirl, Oreo, 16oz",
+          "aliases": [
+            "Polar Swirl, Oreo, 16oz"
+          ],
+          "carbs": 107,
+          "fiber": 1,
+          "net": 106,
+          "serving": "16oz (385 g)",
+          "protein": false,
+          "kcal": 756,
+          "grams": 385
+        },
+        {
+          "name": "Polar Swirl, Oreo, 20oz",
+          "aliases": [
+            "Polar Swirl, Oreo, 20oz"
+          ],
+          "carbs": 140,
+          "fiber": 1,
+          "net": 139,
+          "serving": "20oz (490 g)",
+          "protein": false,
+          "kcal": 986,
+          "grams": 490
+        },
+        {
+          "name": "Polar Swirl, Reese's Peanut Butter Cup, 12oz",
+          "aliases": [
+            "Polar Swirl, Reese's Peanut Butter Cup, 12oz"
+          ],
+          "carbs": 90,
+          "fiber": 2,
+          "net": 88,
+          "serving": "12oz (331 g)",
+          "protein": false,
+          "kcal": 693,
+          "grams": 331
+        },
+        {
+          "name": "Polar Swirl, Reese's Peanut Butter Cup, 16oz",
+          "aliases": [
+            "Polar Swirl, Reese's Peanut Butter Cup, 16oz"
+          ],
+          "carbs": 103,
+          "fiber": 2,
+          "net": 101,
+          "serving": "16oz (388 g)",
+          "protein": false,
+          "kcal": 784,
+          "grams": 388
+        },
+        {
+          "name": "Polar Swirl, Reese's Peanut Butter Cup, 20oz",
+          "aliases": [
+            "Polar Swirl, Reese's Peanut Butter Cup, 20oz"
+          ],
+          "carbs": 134,
+          "fiber": 3,
+          "net": 131,
+          "serving": "20oz (494 g)",
+          "protein": false,
+          "kcal": 1027,
+          "grams": 494
+        },
+        {
+          "name": "Shake, Chocolate 16oz",
+          "aliases": [
+            "Shake, Chocolate 16oz",
+            "chocolate milkshake",
+            "chocolate shake"
+          ],
+          "carbs": 80,
+          "fiber": 1,
+          "net": 79,
+          "serving": "16oz (358 g)",
+          "protein": false,
+          "kcal": 548,
+          "grams": 358
+        },
+        {
+          "name": "Shake, Chocolate 20oz",
+          "aliases": [
+            "Shake, Chocolate 20oz"
+          ],
+          "carbs": 119,
+          "fiber": 1,
+          "net": 118,
+          "serving": "20oz (500 g)",
+          "protein": false,
+          "kcal": 776,
+          "grams": 500
+        },
+        {
+          "name": "Shake, Chocolate 30oz",
+          "aliases": [
+            "Shake, Chocolate 30oz"
+          ],
+          "carbs": 167,
+          "fiber": 2,
+          "net": 165,
+          "serving": "30oz (699 g)",
+          "protein": false,
+          "kcal": 1073,
+          "grams": 699
+        },
+        {
+          "name": "Shake, Strawberry 16oz",
+          "aliases": [
+            "Shake, Strawberry 16oz",
+            "strawberry shake"
+          ],
+          "carbs": 72,
+          "fiber": 0,
+          "net": 72,
+          "serving": "16oz (358 g)",
+          "protein": false,
+          "kcal": 515,
+          "grams": 358
+        },
+        {
+          "name": "Shake, Strawberry 20oz",
+          "aliases": [
+            "Shake, Strawberry 20oz"
+          ],
+          "carbs": 104,
+          "fiber": 1,
+          "net": 103,
+          "serving": "20oz (500 g)",
+          "protein": false,
+          "kcal": 710,
+          "grams": 500
+        },
+        {
+          "name": "Shake, Strawberry 30oz",
+          "aliases": [
+            "Shake, Strawberry 30oz"
+          ],
+          "carbs": 144,
+          "fiber": 1,
+          "net": 143,
+          "serving": "30oz (699 g)",
+          "protein": false,
+          "kcal": 973,
+          "grams": 699
+        },
+        {
+          "name": "Shake, Vanilla 16oz",
+          "aliases": [
+            "Shake, Vanilla 16oz",
+            "milk shake",
+            "milkshake",
+            "shake",
+            "vanilla shake"
+          ],
+          "carbs": 78,
+          "fiber": 0,
+          "net": 78,
+          "serving": "16oz (358 g)",
+          "protein": false,
+          "kcal": 540,
+          "grams": 358
+        },
+        {
+          "name": "Shake, Vanilla 20oz",
+          "aliases": [
+            "Shake, Vanilla 20oz"
+          ],
+          "carbs": 116,
+          "fiber": 0,
+          "net": 116,
+          "serving": "20oz (500 g)",
+          "protein": false,
+          "kcal": 760,
+          "grams": 500
+        },
+        {
+          "name": "Shake, Vanilla 30oz",
+          "aliases": [
+            "Shake, Vanilla 30oz"
+          ],
+          "carbs": 147,
+          "fiber": 0,
+          "net": 147,
+          "serving": "30oz (670 g)",
+          "protein": false,
+          "kcal": 987,
+          "grams": 670
+        },
+        {
+          "name": "Sundae, Chocolate, Regular",
+          "aliases": [
+            "Sundae, Chocolate, Regular",
+            "chocolate sundae",
+            "ice cream sundae",
+            "sundae"
+          ],
+          "carbs": 55,
+          "fiber": 1,
+          "net": 54,
+          "serving": "1 serving (202 g)",
+          "protein": false,
+          "kcal": 367,
+          "grams": 202
+        },
+        {
+          "name": "Sundae, Hot Caramel, Regular",
+          "aliases": [
+            "Sundae, Hot Caramel, Regular",
+            "caramel sundae",
+            "hot caramel sundae"
+          ],
+          "carbs": 56,
+          "fiber": 0,
+          "net": 56,
+          "serving": "1 serving (202 g)",
+          "protein": false,
+          "kcal": 373,
+          "grams": 202
+        },
+        {
+          "name": "Sundae, Hot Fudge, Regular",
+          "aliases": [
+            "Sundae, Hot Fudge, Regular",
+            "fudge sundae",
+            "hot fudge sundae"
+          ],
+          "carbs": 59,
+          "fiber": 0,
+          "net": 59,
+          "serving": "1 serving (202 g)",
+          "protein": false,
+          "kcal": 420,
+          "grams": 202
+        },
+        {
+          "name": "Sundae, Strawberry, Regular",
+          "aliases": [
+            "Sundae, Strawberry, Regular",
+            "strawberry sundae"
+          ],
+          "carbs": 47,
+          "fiber": 0,
+          "net": 47,
+          "serving": "1 serving (202 g)",
+          "protein": false,
+          "kcal": 333,
+          "grams": 202
+        },
+        {
+          "name": "Diet Root Beer, 1/2 Gallon",
+          "aliases": [
+            "Diet Root Beer, 1/2 Gallon"
+          ],
+          "carbs": 0,
+          "fiber": 0,
+          "net": 0,
+          "serving": "1 serving (1920 g)",
+          "protein": false,
+          "kcal": 0,
+          "grams": 1920,
+          "skipDefault": true
+        },
+        {
+          "name": "Diet Root Beer, Gallon",
+          "aliases": [
+            "Diet Root Beer, Gallon"
+          ],
+          "carbs": 0,
+          "fiber": 0,
+          "net": 0,
+          "serving": "1 serving (3840 g)",
+          "protein": false,
+          "kcal": 0,
+          "grams": 3840,
+          "skipDefault": true
+        },
+        {
+          "name": "Diet Root Beer, Kid's, 12 oz.",
+          "aliases": [
+            "Diet Root Beer, Kid's, 12 oz",
+            "Diet Root Beer, Kid's, 12 oz."
+          ],
+          "carbs": 0,
+          "fiber": 0,
+          "net": 0,
+          "serving": "12 oz (340 g)",
+          "protein": false,
+          "kcal": 0,
+          "grams": 340
+        },
+        {
+          "name": "Diet Root Beer, Large, 30 oz.",
+          "aliases": [
+            "Diet Root Beer, Large, 30 oz",
+            "Diet Root Beer, Large, 30 oz.",
+            "large diet root beer"
+          ],
+          "carbs": 0,
+          "fiber": 0,
+          "net": 0,
+          "serving": "30 oz (900 g)",
+          "protein": false,
+          "kcal": 0,
+          "grams": 900
+        },
+        {
+          "name": "Diet Root Beer, Regular, 20 oz.",
+          "aliases": [
+            "Diet Root Beer, Regular, 20 oz",
+            "Diet Root Beer, Regular, 20 oz.",
+            "diet a&w",
+            "diet a&w root beer",
+            "diet root beer"
+          ],
+          "carbs": 0,
+          "fiber": 0,
+          "net": 0,
+          "serving": "20 oz (600 g)",
+          "protein": false,
+          "kcal": 0,
+          "grams": 600
+        },
+        {
+          "name": "Diet Root Beer, Small, 16 oz.",
+          "aliases": [
+            "Diet Root Beer, Small, 16 oz",
+            "Diet Root Beer, Small, 16 oz.",
+            "small diet root beer"
+          ],
+          "carbs": 0,
+          "fiber": 0,
+          "net": 0,
+          "serving": "16 oz (480 g)",
+          "protein": false,
+          "kcal": 0,
+          "grams": 480
+        },
+        {
+          "name": "Root Beer, 1/2 Gallon",
+          "aliases": [
+            "Root Beer, 1/2 Gallon"
+          ],
+          "carbs": 250,
+          "fiber": 0,
+          "net": 250,
+          "serving": "1 serving (1920 g)",
+          "protein": false,
+          "kcal": 928,
+          "grams": 1920,
+          "skipDefault": true
+        },
+        {
+          "name": "Root Beer, Gallon",
+          "aliases": [
+            "Root Beer, Gallon"
+          ],
+          "carbs": 500,
+          "fiber": 0,
+          "net": 500,
+          "serving": "1 serving (3840 g)",
+          "protein": false,
+          "kcal": 1856,
+          "grams": 3840,
+          "skipDefault": true
+        },
+        {
+          "name": "Root Beer, Kids, 12 oz.",
+          "aliases": [
+            "Root Beer, Kids, 12 oz",
+            "Root Beer, Kids, 12 oz.",
+            "kid's root beer",
+            "kids root beer"
+          ],
+          "carbs": 43,
+          "fiber": 0,
+          "net": 43,
+          "serving": "12 oz (340 g)",
+          "protein": false,
+          "kcal": 150,
+          "grams": 340
+        },
+        {
+          "name": "Root Beer, Large, 30 oz.",
+          "aliases": [
+            "Root Beer, Large, 30 oz",
+            "Root Beer, Large, 30 oz.",
+            "large root beer"
+          ],
+          "carbs": 117,
+          "fiber": 0,
+          "net": 117,
+          "serving": "30 oz (900 g)",
+          "protein": false,
+          "kcal": 440,
+          "grams": 900
+        },
+        {
+          "name": "Root Beer, Regular, 20 oz.",
+          "aliases": [
+            "Root Beer, Regular, 20 oz",
+            "Root Beer, Regular, 20 oz.",
+            "a&w root beer",
+            "regular root beer",
+            "root beer"
+          ],
+          "carbs": 78,
+          "fiber": 0,
+          "net": 78,
+          "serving": "20 oz (600 g)",
+          "protein": false,
+          "kcal": 290,
+          "grams": 600
+        },
+        {
+          "name": "Root Beer, Small, 16 oz.",
+          "aliases": [
+            "Root Beer, Small, 16 oz",
+            "Root Beer, Small, 16 oz.",
+            "small root beer"
+          ],
+          "carbs": 63,
+          "fiber": 0,
+          "net": 63,
+          "serving": "16 oz (480 g)",
+          "protein": false,
+          "kcal": 230,
+          "grams": 480
+        },
+        {
+          "name": "Cheese Sauce 2oz",
+          "aliases": [
+            "Cheese Sauce 2oz"
+          ],
+          "carbs": 5,
+          "fiber": 0,
+          "net": 5,
+          "serving": "2oz (57 g)",
+          "protein": false,
+          "kcal": 80,
+          "grams": 57
+        },
+        {
+          "name": "Coney Sauce 2oz",
+          "aliases": [
+            "Coney Sauce 2oz",
+            "chili sauce",
+            "coney sauce"
+          ],
+          "carbs": 5,
+          "fiber": 1,
+          "net": 4,
+          "serving": "2oz (57 g)",
+          "protein": false,
+          "kcal": 60,
+          "grams": 57
+        },
+        {
+          "name": "Ketchup 2oz",
+          "aliases": [
+            "Ketchup 2oz"
+          ],
+          "carbs": 13,
+          "fiber": 0,
+          "net": 13,
+          "serving": "2oz (57 g)",
+          "protein": false,
+          "kcal": 50,
+          "grams": 57
+        },
+        {
+          "name": "Marinara 2oz",
+          "aliases": [
+            "Marinara 2oz"
+          ],
+          "carbs": 6,
+          "fiber": 1,
+          "net": 5,
+          "serving": "2oz (57 g)",
+          "protein": false,
+          "kcal": 30,
+          "grams": 57
+        },
+        {
+          "name": "Mustard 2oz",
+          "aliases": [
+            "Mustard 2oz"
+          ],
+          "carbs": 4,
+          "fiber": 0,
+          "net": 4,
+          "serving": "2oz (57 g)",
+          "protein": false,
+          "kcal": 45,
+          "grams": 57
+        },
+        {
+          "name": "Papa Sauce 2oz",
+          "aliases": [
+            "Papa Sauce 2oz"
+          ],
+          "carbs": 9,
+          "fiber": 0,
+          "net": 9,
+          "serving": "2oz (57 g)",
+          "protein": false,
+          "kcal": 260,
+          "grams": 57
+        },
+        {
+          "name": "Spicy Papa Sauce 2oz",
+          "aliases": [
+            "Spicy Papa Sauce 2oz"
+          ],
+          "carbs": 12,
+          "fiber": 0,
+          "net": 12,
+          "serving": "2oz (57 g)",
+          "protein": false,
+          "kcal": 260,
+          "grams": 57
+        },
+        {
+          "name": "Tartar Sauce 2oz",
+          "aliases": [
+            "Tartar Sauce 2oz"
+          ],
+          "carbs": 13,
+          "fiber": 0,
+          "net": 13,
+          "serving": "2oz (57 g)",
+          "protein": false,
+          "kcal": 200,
+          "grams": 57
         }
       ]
     }
@@ -4768,6 +6604,51 @@ var SIDES_DATA = {
       "net": 21.8,
       "serving": "Quantity not specified (170 g)",
       "fdcId": 2708505
+    },
+    {
+      "name": "Chili hot dog sandwich, on wheat bread",
+      "carbs": 22.2,
+      "fiber": 3.6,
+      "net": 18.6,
+      "serving": "1 sandwich (151 g)",
+      "fdcId": 2707081,
+      "protein": true
+    },
+    {
+      "name": "Chili hot dog sandwich, on wheat bun",
+      "carbs": 29.0,
+      "fiber": 4.5,
+      "net": 24.6,
+      "serving": "1 sandwich (166 g)",
+      "fdcId": 2707079,
+      "protein": true
+    },
+    {
+      "name": "Chili hot dog sandwich, on white bread",
+      "carbs": 23.3,
+      "fiber": 2.7,
+      "net": 20.5,
+      "serving": "1 sandwich (151 g)",
+      "fdcId": 2707080,
+      "protein": true
+    },
+    {
+      "name": "Chili hot dog sandwich, on white bun",
+      "carbs": 31.2,
+      "fiber": 2.8,
+      "net": 28.4,
+      "serving": "1 sandwich (166 g)",
+      "fdcId": 2707078,
+      "protein": true
+    },
+    {
+      "name": "Chili hot dog, no bun",
+      "carbs": 8.9,
+      "fiber": 2.1,
+      "net": 6.7,
+      "serving": "1 hot dog with sauce (125 g)",
+      "fdcId": 2706409,
+      "protein": true
     },
     {
       "name": "Chili with chicken",
@@ -8786,6 +10667,24 @@ var SIDES_DATA = {
       "net": 31.3,
       "serving": "Quantity not specified (75 g)",
       "fdcId": 2705644
+    },
+    {
+      "name": "Ice cream soda, chocolate",
+      "carbs": 36.5,
+      "fiber": 0.7,
+      "net": 35.8,
+      "serving": "1 soda (10 fl oz) (240 g)",
+      "fdcId": 2705657,
+      "protein": false
+    },
+    {
+      "name": "Ice cream soda, flavors other than chocolate",
+      "carbs": 33.6,
+      "fiber": 0.5,
+      "net": 33.1,
+      "serving": "1 soda (10 fl oz) (240 g)",
+      "fdcId": 2705656,
+      "protein": false
     },
     {
       "name": "Ice cream sundae, NFS",
@@ -17119,8 +19018,7 @@ var SIDES_DATA = {
       "protein": false
     }
   ]
-}
-;
+};
 
 // Core logic, ported from low_carb_chooser_v19.py (v5 adds the map-search hooks at the end) (no DOM). DATA is injected by the page.
 var LC = (function (DATA) {
@@ -18505,7 +20403,7 @@ var AW = (function (LC) {
 });
 if (typeof module !== "undefined" && module.exports) module.exports = AW;
 
-// v7.2: food chooser - parse a list of items, look up net carbs (restaurant official sides first, else USDA typical servings). Never invent a number.
+// v7.4: food chooser - parse a list of items, look up net carbs (restaurant official sides first, else USDA typical servings). Never invent a number.
 var SIDES = (function (DATA) {
   "use strict";
   var PAGE = 10;
@@ -18575,9 +20473,36 @@ var SIDES = (function (DATA) {
     return out;
   }
 
-  function catalogName(restaurantName) {
+  // A&W US vs A&W Canada: the official catalog is the US sheet (awrestaurants.com), never the Canadian menu.
+  function inCanada(lat, lon) {
+    lat = Number(lat); lon = Number(lon);
+    if (!isFinite(lat) || !isFinite(lon)) return false;
+    if (lon <= -141) return false;                                      // Alaska (US)
+    if (lon <= -130 && lat < 60) return false;                          // Alaska panhandle
+    if (lat >= 49 && lon < -66 && lon > -141) return true;              // 49th parallel
+    // Windsor / Essex (east of the Detroit River). Detroit is west of about -83.05; Monroe is further west and south.
+    if (lat >= 42.20 && lat <= 42.36 && lon > -83.045 && lon < -82.75) return true;
+    // Rest of southern Ontario (London, Toronto, Ottawa). Leaves Michigan (Port Huron ~ -82.42) and NY's Niagara/Buffalo out.
+    if (lat >= 42.85 && lat < 49 && lon >= -82.405 && lon <= -74) {
+      if (lat <= 43.35 && lon >= -79.12) return false;                  // Buffalo / Niagara Falls NY / Rochester
+      return true;
+    }
+    return false;
+  }
+  function isAwName(n) {
+    var s = norm(n);
+    if (/canada/.test(s)) return false;
+    return /^(a and w|aw)( restaurant| all american food| all american)?$/.test(s) ||
+           /^(a and w|aw) restaurants$/.test(s);
+  }
+  function catalogName(restaurantName, opts) {
     var n = String(restaurantName || "").trim();
     if (!n || !DATA || !DATA.chains) return "";
+    opts = opts || {};
+    if (isAwName(n)) {
+      if (DATA.chains["A&W"] && !inCanada(opts.lat, opts.lon)) return "A&W";
+      return "";
+    }
     if (DATA.chains[n]) return n;
     var base = n.split(" (")[0].trim();
     if (DATA.chains[base]) return base;
@@ -18585,10 +20510,16 @@ var SIDES = (function (DATA) {
     var nl = n.toLowerCase(), bl = base.toLowerCase();
     var i;
     for (i = 0; i < keys.length; i++) {
-      var k = keys[i].toLowerCase();
-      if (nl.indexOf(k) === 0 || bl.indexOf(k) === 0 || nl.indexOf(k) >= 0) return keys[i];
+      var k = keys[i];
+      if (k === "A&W") continue;                                        // only via isAwName (never a loose substring)
+      var kl = k.toLowerCase();
+      if (nl.indexOf(kl) === 0 || bl.indexOf(kl) === 0 || nl.indexOf(kl) >= 0) return k;
     }
     return "";
+  }
+  function hasOfficialCatalog(restaurantName, opts) {
+    var k = catalogName(restaurantName, opts);
+    return !!(k && DATA.chains[k] && DATA.chains[k].items && DATA.chains[k].items.length);
   }
 
   function aliasesOf(item) {
@@ -18615,8 +20546,11 @@ var SIDES = (function (DATA) {
 
   function tokenMatch(q, a) {
     if (q === a) return 1;
-    if (q.length >= 3 && a.length >= 3 && (q.indexOf(a) === 0 || a.indexOf(q) === 0)) return 0.95;
-    if (Math.min(q.length, a.length) >= 4 && lev(q, a) <= 2) return 0.9;
+    var short = Math.min(q.length, a.length), long = Math.max(q.length, a.length);
+    // prefix only when the two words are close in length ("tender"/"tenders"), not "cheese"/"cheeseburger"
+    if (short >= 3 && (q.indexOf(a) === 0 || a.indexOf(q) === 0) && (long - short) <= Math.max(2, Math.floor(short * 0.4))) return 0.95;
+    if (short >= 5 && lev(q, a) <= 2) return 0.9;
+    if (short >= 4 && lev(q, a) <= (q.length === a.length ? 1 : 2) && q.charAt(0) === a.charAt(0)) return 0.9;  // typo; not corn/curd (lev 2, same length) or mama/papa
     return 0;
   }
 
@@ -18747,9 +20681,41 @@ var SIDES = (function (DATA) {
     return out;
   }
 
-  function allLists(restaurantName) {
-    var key = catalogName(restaurantName), cat = key ? DATA.chains[key] : null;
+  function allLists(restaurantName, opts) {
+    var key = catalogName(restaurantName, opts), cat = key ? DATA.chains[key] : null;
     return { key: key, catalog: cat, items: (cat && cat.items) || [], usda: (DATA && DATA.usda) || [] };
+  }
+
+  // Everyday restaurant names -> a real FNDDS (or already-bundled) description. Applied only after the official catalog misses.
+  // "cheese curds" has no FNDDS item, so it is not mapped (A&W official covers it at A&W).
+  var FOOD_SYNONYMS = [
+    { keys: ["coney dog", "coney island dog", "coney island", "original coney dog", "chili dog", "chili hot dog", "coney"], target: "chili hot dog sandwich, on white bun" },
+    { keys: ["corn dog", "corndog", "corn dogs"], target: "corn dog" },
+    { keys: ["root beer float", "rootbeer float"], target: "ice cream soda, flavors other than chocolate" },
+    { keys: ["chili cheese fries", "chili cheesefries"], target: "potato, french fries, with chili and cheese" },
+    { keys: ["chili fries", "chili fry"], target: "potato, french fries, with chili" },
+    { keys: ["papa burger", "mama burger", "teen burger"], target: "cheeseburger, NFS" },
+    { keys: ["baby burger"], target: "hamburger slider" },
+    { keys: ["chicken tenders", "chicken tender", "tenders", "tender", "chicken strips", "chicken strip", "strips"], target: "chicken tenders or strips, breaded, NFS" },
+    { keys: ["waffle fries", "waffle fry"], target: "potato, french fries, NFS" },
+    { keys: ["tater tots", "tater tot", "potato tots", "tots"], target: "potato tots, NFS" },
+    { keys: ["sundae", "ice cream sundae"], target: "ice cream sundae, NFS" },
+    { keys: ["milkshake", "milk shake", "shake"], target: "milk shake, fast food, flavors other than chocolate" },
+    { keys: ["slider", "sliders"], target: "hamburger slider" }
+  ];
+  function synonymTarget(query) {
+    var q = stem(cleanQuery(query));
+    if (!q) return "";
+    var i, ks, j, k;
+    var best = "", bestLen = 0;
+    for (i = 0; i < FOOD_SYNONYMS.length; i++) {
+      ks = FOOD_SYNONYMS[i].keys;
+      for (j = 0; j < ks.length; j++) {
+        k = stem(ks[j]);
+        if (q === k && k.length > bestLen) { best = FOOD_SYNONYMS[i].target; bestLen = k.length; }
+      }
+    }
+    return best;
   }
 
   function notFound(query, lists) {
@@ -18758,21 +20724,29 @@ var SIDES = (function (DATA) {
     return { query: query, name: query, net: null, carbs: null, fiber: null, serving: "", source: "not found", sourceKind: "none", protein: false, suggestions: sug, score: 0, tokensCovered: false };
   }
 
-  function lookup(query, restaurantName) {
+  function lookup(query, restaurantName, opts) {
     var q = cleanQuery(query);
-    if (!q) return notFound(q, allLists(restaurantName));
-    var lists = allLists(restaurantName);
+    var lists = allLists(restaurantName, opts);
+    if (!q) return notFound(q, lists);
     var r = lists.items.length ? bestIn(lists.items, q) : { item: null, score: 0 };
     var common = (DATA && DATA.commonSides) || [];
-    var c = common.length ? bestIn(common, q) : { item: null, score: 0 };
-    var u = bestIn(lists.usda, q);
-    if (r.item && r.score >= 50) return toRow(r.item, "restaurant", lists.catalog, q, r.score);
+    var syn = synonymTarget(q);
+    var qUsda = syn || q;
+    var c = common.length ? bestIn(common, qUsda) : { item: null, score: 0 };
+    var u = bestIn(lists.usda, qUsda);
+    if (r.item && r.score >= 50) {
+      var alt = (c.score >= (u.score || 0) ? c : u);
+      // a one-word query like "corn" should not pick "Corn Dog Nuggets" over a real USDA "Corn"
+      if (!(alt.item && alt.score >= 90 && alt.score > r.score)) return toRow(r.item, "restaurant", lists.catalog, q, r.score);
+    }
+    if (syn && u.item && u.score >= 50) return toRow(u.item, "usda", null, q, u.score);  // synonym targets a real FNDDS item, not a common-side prefix false positive
     if (c.item && c.score >= 50 && c.score + 10 >= (u.score || 0)) return toRow(c.item, "usda", null, q, c.score);
     if (u.item && u.score >= 50) return toRow(u.item, "usda", null, q, u.score);
     var miss = notFound(q, lists);
     if (r.item && r.score >= 40) miss.suggestions = [r.item.name].concat(miss.suggestions).filter(function (n, i, a) { return a.indexOf(n) === i; }).slice(0, 3);
     else if (c.item && c.score >= 40) miss.suggestions = [c.item.name].concat(miss.suggestions).filter(function (n, i, a) { return a.indexOf(n) === i; }).slice(0, 3);
     miss.score = Math.max(r.score || 0, c.score || 0, u.score || 0);
+    miss.synonym = syn || "";
     return miss;
   }
 
@@ -18780,22 +20754,22 @@ var SIDES = (function (DATA) {
     return !!(row && row.sourceKind !== "none" && (row.score || 0) >= 70);
   }
 
-  function queriesFor(text, restaurantName) {
+  function queriesFor(text, restaurantName, opts) {
     var raw = cleanQuery(text);
     if (!raw) return [];
-    var whole = lookup(raw, restaurantName);
+    var whole = lookup(raw, restaurantName, opts);
     if (isStrong(whole)) return [raw];
     var segs = raw.split(/(?:,|;|\n|\u2022)+/).map(cleanQuery).filter(Boolean);
     if (segs.length > 1) {
       var out = [];
       segs.forEach(function (seg) {
-        queriesFor(seg, restaurantName).forEach(function (q) { out.push(q); });
+        queriesFor(seg, restaurantName, opts).forEach(function (q) { out.push(q); });
       });
       return out;
     }
     var parts = splitAndOr(raw);
     if (parts.length === 1) return [raw];
-    var rows = parts.map(function (p) { return lookup(p, restaurantName); });
+    var rows = parts.map(function (p) { return lookup(p, restaurantName, opts); });
     if (rows.every(isStrong)) return parts;
     if (whole.sourceKind !== "none" && whole.score >= 50) return [raw];
     if (rows.some(isStrong)) return parts;
@@ -18813,8 +20787,8 @@ var SIDES = (function (DATA) {
     return rows;
   }
 
-  function lookupMany(text, restaurantName) {
-    return sortRows(queriesFor(text, restaurantName).map(function (q) { return lookup(q, restaurantName); }));
+  function lookupMany(text, restaurantName, opts) {
+    return sortRows(queriesFor(text, restaurantName, opts).map(function (q) { return lookup(q, restaurantName, opts); }));
   }
 
   function r1(x) {
@@ -18878,34 +20852,61 @@ var SIDES = (function (DATA) {
     };
   }
 
+  function isBranded(food) {
+    var t = String((food && (food.dataType || food.datatype)) || "");
+    return /brand/i.test(t);
+  }
+  function isCornDogName(n) { return /\bcorn\s*dogs?\b/i.test(String(n || "")); }
+  function isConeyQuery(q) { return /\bconey\b/i.test(String(q || "")); }
+  function pickLiveItem(query, foods) {
+    var i, food, it, s, best = null, bestS = 0, nounBest = null, nounS = 0;
+    var qn = contentTokens(synonymTarget(query) || query);
+    var noun = qn.length ? qn[qn.length - 1] : "";
+    var coney = isConeyQuery(query);
+    for (i = 0; i < (foods || []).length; i++) {
+      food = foods[i];
+      if (isBranded(food)) continue;
+      it = itemFromFdc(food);
+      if (!it) continue;
+      if (coney && isCornDogName(it.name)) continue;                    // never turn a coney dog into a corn dog
+      s = scoreAgainst(synonymTarget(query) || query, it);
+      if (s > bestS) { bestS = s; best = it; }
+      if (noun && noun.length >= 3) {
+        var hit = coverage([noun], contentTokens(it.name));
+        var ns = hit.full ? (80 - Math.min(20, Math.max(0, contentTokens(it.name).length - 2) * 3)) : 0;
+        if (noun === "dog" && /hot\s*dog/i.test(it.name) && !isCornDogName(it.name)) ns = Math.max(ns, 70);
+        if (ns > nounS) { nounS = ns; nounBest = it; }
+      }
+    }
+    if (best && bestS >= 50) { best.liveScore = bestS; return best; }
+    if (nounBest && nounS >= 50) { nounBest.liveScore = nounS; return nounBest; }
+    return null;
+  }
   function defaultSearchUsdaLive(query) {
     var key = norm(query);
     if (Object.prototype.hasOwnProperty.call(liveCache, key)) return Promise.resolve(liveCache[key]);
+    var qLive = synonymTarget(query) || query;
     var body = JSON.stringify({
-      query: query,
+      query: qLive,
       dataType: ["SR Legacy", "Survey (FNDDS)", "Foundation"],
-      pageSize: 15,
+      pageSize: 25,
       requireAllWords: false
     });
     var p = Promise.resolve().then(function () {
-      if (typeof fetch !== "function") return null;
+      if (typeof fetch !== "function") { var e = { error: "unreachable" }; return e; }
       return fetch(USDA_SEARCH, { method: "POST", headers: { "Content-Type": "application/json" }, body: body });
     }).then(function (res) {
-      if (!res || !res.ok) return null;
-      return res.json();
-    }).then(function (data) {
-      var foods = (data && data.foods) || [], i, it, best = null, bestS = 0, s;
-      for (i = 0; i < foods.length; i++) {
-        it = itemFromFdc(foods[i]);
-        if (!it) continue;
-        s = scoreAgainst(query, it);
-        if (s > bestS) { bestS = s; best = it; }
-      }
-      liveCache[key] = best && bestS >= 50 ? best : null;
-      return liveCache[key];
+      if (res && res.error) return res;
+      if (!res) return { error: "unreachable" };
+      if (res.status === 429 || res.status === 403) return { error: "unreachable" };
+      if (!res.ok) return { error: "unreachable" };
+      return res.json().then(function (data) {
+        var picked = pickLiveItem(query, (data && data.foods) || []);
+        liveCache[key] = picked || null;
+        return liveCache[key];
+      });
     }).catch(function () {
-      liveCache[key] = null;
-      return null;
+      return { error: "unreachable" };
     });
     return p;
   }
@@ -18916,12 +20917,16 @@ var SIDES = (function (DATA) {
     return defaultSearchUsdaLive(query);
   }
 
-  function lookupAsync(query, restaurantName) {
-    var row = lookup(query, restaurantName);
+  function usdaUnreachable(query) {
+    return { query: query, name: query, net: null, carbs: null, fiber: null, serving: "", source: "couldn't reach USDA, try again", sourceKind: "error", protein: false, suggestions: [], score: 0, tokensCovered: false };
+  }
+  function lookupAsync(query, restaurantName, opts) {
+    var row = lookup(query, restaurantName, opts);
     if (isStrong(row)) return Promise.resolve(row);
     return searchUsdaLive(query).then(function (live) {
+      if (live && live.error) return row.sourceKind === "none" ? usdaUnreachable(cleanQuery(query)) : row;
       if (!live) return row;
-      var s = scoreAgainst(query, live);
+      var s = (live.liveScore != null) ? live.liveScore : scoreAgainst(synonymTarget(query) || query, live);
       if (s > (row.score || 0) && s >= 50) {
         var out = toRow(live, "usda", null, cleanQuery(query), s);
         out.live = true;
@@ -18931,17 +20936,17 @@ var SIDES = (function (DATA) {
     });
   }
 
-  function lookupManyAsync(text, restaurantName) {
-    var qs = queriesFor(text, restaurantName);
-    return Promise.all(qs.map(function (q) { return lookupAsync(q, restaurantName); })).then(sortRows);
+  function lookupManyAsync(text, restaurantName, opts) {
+    var qs = queriesFor(text, restaurantName, opts);
+    return Promise.all(qs.map(function (q) { return lookupAsync(q, restaurantName, opts); })).then(sortRows);
   }
 
-  function defaultList(restaurantName) {
-    var lists = allLists(restaurantName);
+  function defaultList(restaurantName, opts) {
+    var lists = allLists(restaurantName, opts);
     var restaurant = !!lists.items.length;
     var pool = restaurant ? lists.items : ((DATA && DATA.commonSides) || []);
     var kind = restaurant ? "restaurant" : "usda";
-    return pool.filter(function (it) { return !it.protein; })
+    return pool.filter(function (it) { return !it.protein && !it.skipDefault; })
       .slice()
       .sort(function (a, b) { return a.net - b.net || String(a.name).localeCompare(String(b.name)); })
       .map(function (it) { return toRow(it, kind, lists.catalog, it.name, 100); });
@@ -18957,6 +20962,11 @@ var SIDES = (function (DATA) {
     lookupManyAsync: lookupManyAsync,
     defaultList: defaultList,
     catalogName: catalogName,
+    hasOfficialCatalog: hasOfficialCatalog,
+    inCanada: inCanada,
+    isAwName: isAwName,
+    synonymTarget: synonymTarget,
+    pickLiveItem: pickLiveItem,
     norm: norm,
     scoreAgainst: scoreAgainst,
     searchUsdaLive: searchUsdaLive,
@@ -19213,7 +21223,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
     var orders = null;
     if (cur && app.restaurants && app.restaurants[cur]) orders = app.showRestaurant(cur, selected, "any");
     else if (b.lines && b.lines.length) orders = { blocks: [{ name: name, lines: b.lines, empty: b.empty, sub: b.sub }] };
-    return { id: restaurantId(b), name: name, display: b.name || name, dist: b.dist || "", mapsUrl: maps, siteUrl: site, orders: orders, curated: cur };
+    return { id: restaurantId(b), name: name, display: b.name || name, dist: b.dist || "", mapsUrl: maps, siteUrl: site, orders: orders, curated: cur, lat: isFinite(Number(b.lat)) ? Number(b.lat) : undefined, lon: isFinite(Number(b.lon)) ? Number(b.lon) : undefined };
   }
   function specFromId(id) {
     var p = parseRestaurantId(id), name = p.name, maps, site = "", orders = null, display = name;
@@ -19221,10 +21231,10 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
       maps = app.mapsUrl(name, p.lat, p.lon);
       var cur = (app.restaurants && app.restaurants[name]) ? name : "";                 // v7.3: a curated name, or a map name that is one of our chains (Applebee's Grill + Bar)
       if (!cur) { var ch = aw.chainFor({ name: name, tags: {} }); cur = ch ? ch.name : ""; }
-      if (!cur) cur = SIDES.catalogName(name) || "";
+      if (!cur) cur = SIDES.catalogName(name, { lat: p.lat, lon: p.lon }) || "";
       site = cur ? (app.siteLinkFor(cur) || "") : "";
       if (cur && app.restaurants && app.restaurants[cur]) orders = app.showRestaurant(cur, selected, "any");
-      return { id: id, name: name, display: display, dist: "", mapsUrl: maps, siteUrl: site, orders: orders, curated: cur };
+      return { id: id, name: name, display: display, dist: "", mapsUrl: maps, siteUrl: site, orders: orders, curated: cur, lat: isFinite(p.lat) ? p.lat : undefined, lon: isFinite(p.lon) ? p.lon : undefined };
     }
     site = app.siteLinkFor(name) || "";
     maps = app.mapsLinkFor(name);
@@ -19238,13 +21248,15 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
   }
   function renderFoodRows(into, rows) {
     var min = null;
-    rows.forEach(function (r) { if (r.sourceKind !== "none" && typeof r.net === "number" && (min === null || r.net < min)) min = r.net; });
+    rows.forEach(function (r) { if (r.sourceKind !== "none" && r.sourceKind !== "error" && typeof r.net === "number" && (min === null || r.net < min)) min = r.net; });
     rows.forEach(function (r) {
-      var row = el("div", "foodrow" + (r.sourceKind !== "none" && r.net === min ? " best" : ""));
-      row.appendChild(el("div", "fn", r.sourceKind === "none" ? (r.query || r.name) : r.name));
-      row.appendChild(el("div", "fc", r.sourceKind === "none" ? "not found" : fmtNet(r.net)));
+      var row = el("div", "foodrow" + (r.sourceKind !== "none" && r.sourceKind !== "error" && r.net === min ? " best" : ""));
+      var missing = r.sourceKind === "none" || r.sourceKind === "error";
+      row.appendChild(el("div", "fn", missing ? (r.query || r.name) : r.name));
+      row.appendChild(el("div", "fc", r.sourceKind === "error" ? "" : (r.sourceKind === "none" ? "not found" : fmtNet(r.net))));
       var src;
-      if (r.sourceKind === "none") src = "not found";
+      if (r.sourceKind === "error") src = r.source || "couldn't reach USDA, try again";
+      else if (r.sourceKind === "none") src = "not found";
       else if (r.sourceKind === "usda") src = (r.serving ? r.serving + " · " : "") + (r.source || "USDA typical, not this restaurant");
       else src = (r.serving ? r.serving + " · " : "") + (r.source || "this restaurant");
       row.appendChild(el("div", "src", src));
@@ -19361,9 +21373,21 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
     }
     function runFood() {
       var text = String(fq.value || "").trim();
-      var catalog = SIDES.catalogName(spec.name) || (spec.curated && SIDES.catalogName(spec.curated)) || spec.name;
+      var geo = { lat: spec.lat, lon: spec.lon };
+      var catalog = SIDES.catalogName(spec.name, geo) || (spec.curated && SIDES.catalogName(spec.curated, geo)) || spec.name;
+      var official = (SIDES.hasOfficialCatalog && (SIDES.hasOfficialCatalog(spec.name, geo) || (spec.curated && SIDES.hasOfficialCatalog(spec.curated, geo))));
+      var curated = !!(app.restaurants && (app.restaurants[spec.name] || (spec.curated && app.restaurants[spec.curated])));
       if (!text) {
-        foodLeft = SIDES.defaultList(catalog).slice();
+        // v7.4: official catalog (A&W, Cracker Barrel, Bob Evans) -> only that catalog, lowest carb, no proteins.
+        // Curated restaurants with no catalog keep the generic common-sides list.
+        // Map results with no catalog: do not invent a generic list.
+        if (!official && !curated) {
+          foodLeft = []; foodMode = ""; more.hidden = true;
+          foodout.textContent = "";
+          foodout.appendChild(el("p", "note", "I don't have this restaurant's menu. Type what's on their menu, like fries or coleslaw, and I'll look up typical carbs."));
+          return;
+        }
+        foodLeft = SIDES.defaultList(catalog, geo).slice();
         foodMode = "default";
         showRows(foodLeft.splice(0, SIDES.PAGE), false);
         return;
@@ -19371,7 +21395,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
       foodMode = "lookup"; foodLeft = [];
       foodout.textContent = "";
       more.hidden = true;
-      Promise.resolve(SIDES.lookupManyAsync ? SIDES.lookupManyAsync(text, catalog) : SIDES.lookupMany(text, catalog))
+      Promise.resolve(SIDES.lookupManyAsync ? SIDES.lookupManyAsync(text, catalog, geo) : SIDES.lookupMany(text, catalog, geo))
         .then(function (rows) { showRows(rows, false); more.hidden = true; });
     }
     more.addEventListener("click", function () {
