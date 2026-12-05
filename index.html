@@ -115,7 +115,7 @@ a.dbtn.maps{background:transparent;color:var(--acc)}
 </head>
 <body>
 <main>
-<h1>Carb Chooser <span class="ver" id="ver">v7.2</span></h1>
+<h1>Carb Chooser <span class="ver" id="ver">v7.3</span></h1>
 <form id="form" autocomplete="off">
   <button id="mic" type="button" aria-label="Speak" title="Speak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
   <div id="qwrap">
@@ -17961,13 +17961,14 @@ var AW = (function (LC) {
   }
 
   // ---- parse Overpass JSON -> [{name, lat, lon, miles, tags, key}] nearest first, de-duplicated
-  function parsePlaces(json, lat, lon) {
+  function parsePlaces(json, lat, lon, opts) {
+    var keepAll = !!(opts && opts.keepAll);                // v7.3: a place the person asked for by name is kept even if it is a coffee shop or ice cream stand
     var els = (json && json.elements) || [], seen = {}, out = [];
     els.forEach(function (e) {
       var t = e.tags || {};
       var la = e.lat !== undefined ? e.lat : (e.center && e.center.lat), lo = e.lon !== undefined ? e.lon : (e.center && e.center.lon);
       if (!t.name || typeof la !== "number" || typeof lo !== "number") return;
-      if (!isFoodPlace(t)) return;
+      if (!keepAll && !isFoodPlace(t)) return;
       var d = LC.miles(lat, lon, la, lo);
       var k = norm(t.name), key = k + ":" + Math.round(la * 400) + ":" + Math.round(lo * 400);   // same name within ~250 m = same place
       if (seen[key]) { if (Object.keys(t).length > Object.keys(seen[key].tags).length) seen[key].tags = t; return; }
@@ -18275,8 +18276,232 @@ var AW = (function (LC) {
     return { lat: lat, lon: lon, label: nm + (st && st !== nm ? ", " + st : "") };
   }
 
+
+  // ================================================================ v7.3 name search + real-location distance
+  // A typed name that is not a curated restaurant ("a&w") is searched on the map near the phone; Near me: distance matches curated
+  // restaurants to their nearest real location on the map. Nothing here invents a location, a menu or a carb number.
+  var NAME_STEPS_M = [8047, 24140, 48280];                 // 5, 15, 30 miles
+  var NAME_STEP_MILES = [5, 15, 30];
+  var NEAR_RADII_M = [16093, 8047];                        // Near me: 10 miles, then 5 miles if the big one fails
+  var NEAR_MAX_EXTRAS = 40;
+  function fold(t) {
+    t = String(t || "").toLowerCase();
+    try { t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {}
+    return t;
+  }
+  // lowercase, accents and apostrophes dropped, "&" is "and", and "and" / "the" are ignored: "A & W", "A and W", "A&W" -> [a, w]; "Culver's" -> [culvers]
+  function nameToks(t) {
+    return fold(t).replace(/['\u2019`]/g, "").replace(/&/g, " and ").split(/[^a-z0-9]+/).filter(function (w) { return w && w !== "and" && w !== "the"; });
+  }
+  function lev1(a, b) {                                    // true when a and b differ by at most one letter (typo, missing or extra letter)
+    if (a === b) return true;
+    if (Math.abs(a.length - b.length) > 1) return false;
+    var i = 0;
+    while (i < a.length && i < b.length && a.charAt(i) === b.charAt(i)) i++;
+    if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
+    return a.length > b.length ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i);
+  }
+  // does one name (OSM name / brand) answer the typed words? qt = nameToks(typed)
+  function nameMatches(qt, cand) {
+    var q = qt.join(""), t = nameToks(cand), i, j, s;
+    if (!q || !t.length) return false;
+    var tj = t.join("");
+    if (tj === q) return true;                             // the whole name is the typed letters ("A&W" = "aw")
+    for (i = 0; i < t.length; i++) {                       // the typed words are a run of whole words of the name ("A&W Restaurant", "A&W All-American Food")
+      s = "";
+      for (j = i; j < t.length; j++) {
+        s += t[j];
+        if (s === q && (j - i + 1 === qt.length || q.length >= 4)) return true;     // "A&W" is two words, not the one word "Aw" (Aw Shucks)
+        if (q.length >= 5 && s.length >= 5 && lev1(s, q)) return true;       // one typo: "culvrs", "cuvers" -> Culver's
+        if (s.length > q.length + 1) break;
+      }
+    }
+    if (qt.length >= 2) {                                  // every typed word is a word of the name, in any order
+      var ok = true;
+      for (i = 0; i < qt.length; i++) if (t.indexOf(qt[i]) < 0) { ok = false; break; }
+      if (ok) return true;
+    }
+    if (t.length >= 2 || tj.length >= 6) {                 // the whole name starts the typed words: "a&w all-american food" -> the place named A&W
+      s = "";
+      for (i = 0; i < qt.length; i++) { s += qt[i]; if (s === tj) return true; if (s.length > tj.length) break; }
+    }
+    return false;
+  }
+  function placeNames(p) {
+    var t = p.tags || {}, out = [p.name, t.brand, t.official_name, t.short_name];
+    String(t.alt_name || "").split(";").forEach(function (x) { out.push(x); });
+    return out.filter(Boolean);
+  }
+  function matchesName(qt, p) {
+    var n = placeNames(p);
+    for (var i = 0; i < n.length; i++) if (nameMatches(qt, n[i])) return true;
+    return false;
+  }
+  // Overpass regex (loose, case-insensitive): the typed letters with anything (or "and") between them, the first one to three words, each long word,
+  // and for a single longer word its two halves (one typo can only hit one half). The strict match above runs on the answer.
+  var SEP = "[^a-z0-9]*(and)?[^a-z0-9]*";
+  function letterRe(s) { return s.split("").join(SEP); }
+  function nameRegex(qt) {
+    var alts = [], seen = {};
+    function add(a) { if (a && !seen[a]) { seen[a] = true; alts.push(a); } }
+    var k;
+    for (k = 1; k <= Math.min(3, qt.length); k++) { var pre = qt.slice(0, k).join(""); if (pre.length >= (k === 1 ? 3 : 2)) add(letterRe(pre)); }
+    if (qt.join("").length >= 2) add(letterRe(qt.join("")));
+    qt.forEach(function (w) { if (w.length >= 3) add(letterRe(w)); });
+    if (qt.length === 1 && qt[0].length >= 5) {
+      var w = qt[0], h = Math.ceil(w.length / 2);
+      add(letterRe(w.slice(0, h))); add(letterRe(w.slice(w.length - h)));
+    }
+    return alts.join("|");
+  }
+  var NAME_AMENITY = "[\"amenity\"~\"^(restaurant|fast_food|cafe|bar|pub|food_court|ice_cream|biergarten)$\"]";
+  function buildNameQuery(lat, lon, meters, qt) {
+    var re = nameRegex(qt), c = "(around:" + meters + "," + lat.toFixed(5) + "," + lon.toFixed(5) + ")";
+    return "[out:json][timeout:25];(nwr" + NAME_AMENITY + "[\"name\"~\"" + re + "\",i]" + c + ";nwr" + NAME_AMENITY + "[\"brand\"~\"" + re + "\",i]" + c + ";);out center tags;";
+  }
+  // Typed name -> matching places nearest first. Widens 5 -> 15 -> 30 miles; a failed step is an error (never "none found").
+  function searchByName(lat, lon, text, deps) {
+    var qt = nameToks(text), retryMs = deps && deps.retryMs !== undefined ? deps.retryMs : 1500;
+    var steps = (deps && deps.nameSteps) || NAME_STEPS_M, miles = (deps && deps.nameMiles) || NAME_STEP_MILES;
+    if (!qt.length) return Promise.resolve({ places: [], miles: miles[miles.length - 1], tokens: qt });
+    function step(i, tries) {
+      return overpass(buildNameQuery(lat, lon, steps[i], qt), deps).then(function (j) {
+        var ps = parsePlaces(j, lat, lon, { keepAll: true }).filter(function (p) { return matchesName(qt, p) && p.miles <= miles[i] + 0.5; });
+        if (ps.length || i === steps.length - 1) return { places: ps, miles: miles[i], tokens: qt };
+        return step(i + 1, 0);
+      }, function (err) {
+        if (tries < 1 && err && err.code === "unreachable") return new Promise(function (r) { setTimeout(r, retryMs); }).then(function () { return step(i, tries + 1); });
+        throw err;
+      });
+    }
+    return step(0, 0);
+  }
+  function addrOf(tags) {
+    var st = String((tags && (tags["addr:street"])) || "").trim(), city = String((tags && tags["addr:city"]) || "").trim();
+    return st ? (st + (city ? ", " + city : "")) : (city || "");
+  }
+  // Name-search answer in the shape the page already draws. Known chains show their checked orders; other places show none (no invented menus).
+  function buildNameResult(places, protein, label, text, miles) {
+    var ps = LC.sel(protein), blocks = [];
+    places.slice(0, 30).forEach(function (p) {
+      var chain = chainFor(p), lk = linkOf(p, chain), addr = addrOf(p.tags);
+      var b = { name: p.name, plain: p.name, lines: [], dist: milesTxt(p.miles), lat: p.lat, lon: p.lon, mapsUrl: LC.mapsUrl(p.name, p.lat, p.lon), siteUrl: lk.kind === "site" ? lk.url : "", url: lk.url, linkKind: lk.kind, mapPlace: true };
+      if (chain) {
+        b.curated = chain.name;
+        var its = pick(chain.items, ps, PER_CHAIN);
+        b.lines = linesOf(its, false);
+        if (!its.length) b.empty = "No " + ps.map(LC.pword).join("/") + " order checked here.";
+        b.sub = "Map result" + (addr ? " - " + addr : "");
+      } else {
+        b.sub = "Map result - no checked orders for this place" + (addr ? " - " + addr : "");
+      }
+      blocks.push(b);
+    });
+    var shown = String(text || "").trim();
+    var pg = LC.pageOf(blocks);
+    var r = { title: shown ? shown.toUpperCase() : "NEARBY", blocks: pg.blocks, notes: [], more: pg.more, moreBlocks: pg.moreBlocks, choose: [], near: label, total: pg.total, mapResult: true, nameSearch: true };
+    if (!blocks.length) r.notes.push(noNameFound(shown, miles));
+    else r.notes.push("Nearest first. Tap a name for Maps and the food box.");
+    return r;
+  }
+  function noNameFound(text, miles) { return "No restaurant named '" + String(text || "").trim() + "' found within " + (miles || 30) + " miles."; }
+
+  // ---- Near me: distance to each restaurant's real (map) location
+  function searchNear(lat, lon, deps) {
+    var radii = (deps && deps.nearRadii) || NEAR_RADII_M, retryMs = deps && deps.retryMs !== undefined ? deps.retryMs : 1500, firstErr = null;
+    function one(i, tries) {
+      var q = "[out:json][timeout:40];nwr[\"amenity\"~\"^(restaurant|fast_food|cafe)$\"][\"name\"](around:" + radii[i] + "," + lat.toFixed(5) + "," + lon.toFixed(5) + ");out center tags;";
+      var d = deps || {};
+      var dd = {}; Object.keys(d).forEach(function (k) { dd[k] = d[k]; });
+      dd.perTryMs = d.perTryMs || 30000; dd.totalMs = d.totalMs || 42000;
+      return overpass(q, dd).then(function (j) {
+        return { places: parsePlaces(j, lat, lon, { keepAll: true }), radiusMiles: radii[i] / 1609.344 };
+      }, function (err) {
+        if (tries < 1 && err && err.code === "unreachable") return new Promise(function (r) { setTimeout(r, retryMs); }).then(function () { return one(i, tries + 1); });
+        firstErr = firstErr || err;
+        if (i + 1 < radii.length) return one(i + 1, 0);
+        throw firstErr;
+      });
+    }
+    return one(0, 0);
+  }
+  function isChainName(name) {
+    if (!chainIndex) buildChainIndex();
+    return chainIndex.some(function (c) { return c.name === name; });
+  }
+  // Is this real map place that curated restaurant? (curated name = "Leo's Coney Island (Monroe / Taylor / Saline)" -> base name before " (")
+  function curatedMatches(curName, p) {
+    var ch = chainFor(p);
+    if (ch && ch.name === curName) return true;
+    var bt = nameToks(curName.split(" (")[0]);
+    if (!bt.length) return false;
+    var bj = bt.join(""), hit = false;
+    placeNames(p).forEach(function (n) {
+      if (hit) return;
+      var ct = nameToks(n), cj = ct.join(""), k;
+      if (!ct.length) return;
+      if (cj === bj) { hit = true; return; }
+      if (bj.length >= 4) for (k = 1; k <= ct.length; k++) if (ct.slice(0, k).join("") === bj) { hit = true; return; }       // "Applebee's Grill + Bar"
+      if (cj.length >= 5) for (k = 1; k <= bt.length; k++) if (bt.slice(0, k).join("") === cj) { hit = true; return; }       // "Frisch's" for "Frisch's Big Boy"
+    });
+    if (!hit) return false;
+    if (isChainName(curName)) return true;
+    var d = LC.distToTown(curName, p.lat, p.lon);                      // a one-off restaurant must be in its own town, not a same-named place elsewhere
+    return !!(d && d.miles <= 6);
+  }
+  // base = the town-estimate Near me result (distance order); places = parsePlaces(...) around the same fix. Real miles first, nearest first; the rest (approx.) last.
+  function distanceResult(base, places, protein, opts) {
+    var noExtras = !!(opts && opts.noExtras);
+    var ps = LC.sel(protein), all = (base.blocks || []).concat(base.moreBlocks || []);
+    if (!all.length && ps.length) return base;
+    var real = [], approx = [], claimed = {}, i;
+    all.forEach(function (b) {
+      var best = null;
+      places.forEach(function (p, ix) { if (curatedMatches(b.name, p) && (!best || p.miles < best.p.miles)) best = { p: p, ix: ix }; });
+      if (best) {
+        places.forEach(function (p, ix) { if (curatedMatches(b.name, p)) claimed[ix] = true; });
+        b.dist = milesTxt(best.p.miles); b.distMiles = best.p.miles; b.lat = best.p.lat; b.lon = best.p.lon; b.mapsUrl = LC.mapsUrl(best.p.name, best.p.lat, best.p.lon); b.real = true;
+        real.push(b);
+      } else {
+        b.dist = "approx. " + (b.dist || ""); b.approx = true;
+        approx.push(b);
+      }
+    });
+    var chainSeen = {}, extras = [];
+    for (i = 0; !noExtras && i < places.length && extras.length < NEAR_MAX_EXTRAS; i++) {
+      var p = places[i];
+      if (claimed[i] || !isFoodPlace(p.tags)) continue;
+      var chain = chainFor(p), lk = linkOf(p, chain), addr = addrOf(p.tags), b2;
+      if (chain) {
+        if (chainSeen[chain.name]) continue;
+        if (all.some(function (b) { return b.name === chain.name; })) continue;
+        var its = pick(chain.items, ps, PER_CHAIN);
+        if (!its.length) continue;
+        chainSeen[chain.name] = true;
+        b2 = { name: p.name, plain: p.name, curated: chain.name, lines: linesOf(its, false), sub: "Map result" + (addr ? " - " + addr : "") };
+      } else {
+        if (ps.length) continue;                                       // no checked orders for it, so it cannot match a protein button
+        b2 = { name: p.name, plain: p.name, lines: [], sub: "Map result - no checked orders for this place" + (addr ? " - " + addr : "") };
+      }
+      b2.dist = milesTxt(p.miles); b2.distMiles = p.miles; b2.lat = p.lat; b2.lon = p.lon; b2.mapsUrl = LC.mapsUrl(p.name, p.lat, p.lon);
+      b2.url = lk.url; b2.linkKind = lk.kind; b2.siteUrl = lk.kind === "site" ? lk.url : ""; b2.mapPlace = true; b2.real = true;
+      extras.push(b2);
+    }
+    real = real.concat(extras).sort(function (a, b) { return (a.distMiles - b.distMiles) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); });
+    approx.sort(function (a, b) { return ((a.distMiles || 0) - (b.distMiles || 0)) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); });
+    var list = real.concat(approx), pg = LC.pageOf(list);
+    var r = { title: base.title, blocks: pg.blocks, notes: [], more: pg.more, moreBlocks: pg.moreBlocks, choose: [], total: pg.total, nearOrder: "distance", near: base.near, realDistance: true };
+    if (pg.total > pg.blocks.length) r.notes.push("Tap a restaurant for all its orders.");
+    r.notes.push("Miles are straight-line to the nearest branch found on the map.");
+    if (approx.length) r.notes.push("approx. = not found on the map, so the miles are to the town. Those are listed last.");
+    if (extras.some(function (x) { return !x.curated; })) r.notes.push("Map result = a real place from the map with no checked orders. Tap it for Maps and the food box.");
+    return r;
+  }
+
   return { buildQuery: buildQuery, parsePlaces: parsePlaces, chainFor: chainFor, cuisineKey: cuisineKey, isFoodPlace: isFoodPlace, build: build, matchesFilter: matchesFilter, linkOf: linkOf, cleanSite: cleanSite, overpass: overpass,
-           searchPlaces: searchPlaces, geocode: geocode, parseGeo: parseGeo, parsePlace: parsePlace, geoAttempts: geoAttempts, GENERIC: GENERIC, OVERPASS: OVERPASS };
+           searchPlaces: searchPlaces, geocode: geocode, parseGeo: parseGeo, parsePlace: parsePlace, geoAttempts: geoAttempts, GENERIC: GENERIC, OVERPASS: OVERPASS,
+           nameToks: nameToks, nameMatches: nameMatches, matchesName: matchesName, nameRegex: nameRegex, buildNameQuery: buildNameQuery, searchByName: searchByName, buildNameResult: buildNameResult, noNameFound: noNameFound,
+           searchNear: searchNear, curatedMatches: curatedMatches, distanceResult: distanceResult, isChainName: isChainName, milesTxt: milesTxt };
 });
 if (typeof module !== "undefined" && module.exports) module.exports = AW;
 
@@ -18757,7 +18982,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
   var selected = [];                     // protein buttons that are on; [] = Any
   var nearPos = null;                    // {lat, lon} while a Near me answer is on screen (stays on this phone)
   var last = null;                       // last list/answer shown, for the Back button
-  var anyState = null;                   // {places, label} while a map-search answer is on screen
+  var anyState = null;                   // {places, label} while a map-search answer is on screen (v7.3: nameSearch:true for a typed restaurant name)
+  var nearOsm = null;                    // v7.3: real map locations around the Near me fix {fix, places | failed, t}; stays on this phone, never saved
   var seq = 0;                           // a newer search makes an older answer arrive silently
   var sortMode = "carb";                 // 'carb' | 'distance' for the Sort toggle on a list
   var sortFix = null;                    // {lat, lon} from a location fix used for Distance sort
@@ -18874,6 +19100,9 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
   }
   function setStatus(t) { endBusy(); renderStatus(); status.textContent = t || ""; }
 
+  function drawAny(st) {                  // a map-search answer: a typed restaurant name, or restaurants near a point
+    return st.nameSearch ? aw.buildNameResult(st.places, selected, st.label, st.nameText, st.miles) : aw.build(st.places, selected, st.label, st.filter);
+  }
   function drawChips() {
     chipsEl.textContent = "";
     CHIPS.forEach(function (c) {
@@ -18890,7 +19119,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
         box.value = "";
         syncClear();
         drawChips();
-        if (anyState) show(aw.build(anyState.places, selected, anyState.label, anyState.filter), true);
+        if (anyState) show(drawAny(anyState), true);
+        else if (nearPos && nearPos.gps && (nearPos.order || sortMode) === "distance") osmDistance();
         else if (nearPos && nearPos.gps) show(gpsLabel(app.nearMe(nearPos.lat, nearPos.lon, selected, "any", null, null, nearPos.order || sortMode)), true);
         else if (listState && listState.source === "typed") show(rerankList(sortMode), true);
         else show(app.listAll(selected, "any"), true);
@@ -18978,20 +19208,23 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
   function specFromBlock(b) {
     var name = baseName(b);
     var maps = b.mapsUrl || (isFinite(Number(b.lat)) ? app.mapsUrl(name, b.lat, b.lon) : app.mapsLinkFor(name));
-    var site = b.siteUrl || app.siteLinkFor(name) || (b.linkKind === "site" ? b.url : "");
+    var cur = b.curated || ((app.restaurants && app.restaurants[name]) ? name : "");      // v7.3: a map place that is a curated chain shows that chain's checked orders
+    var site = b.siteUrl || app.siteLinkFor(cur || name) || (b.linkKind === "site" ? b.url : "");
     var orders = null;
-    if (app.restaurants && app.restaurants[name]) orders = app.showRestaurant(name, selected, "any");
+    if (cur && app.restaurants && app.restaurants[cur]) orders = app.showRestaurant(cur, selected, "any");
     else if (b.lines && b.lines.length) orders = { blocks: [{ name: name, lines: b.lines, empty: b.empty, sub: b.sub }] };
-    return { id: restaurantId(b), name: name, display: b.name || name, dist: b.dist || "", mapsUrl: maps, siteUrl: site, orders: orders };
+    return { id: restaurantId(b), name: name, display: b.name || name, dist: b.dist || "", mapsUrl: maps, siteUrl: site, orders: orders, curated: cur };
   }
   function specFromId(id) {
     var p = parseRestaurantId(id), name = p.name, maps, site = "", orders = null, display = name;
     if (p.kind === "map") {
       maps = app.mapsUrl(name, p.lat, p.lon);
-      var chain = SIDES.catalogName(name);
-      site = chain ? (app.siteLinkFor(chain) || "") : "";
-      if (chain && app.restaurants && app.restaurants[chain]) orders = app.showRestaurant(chain, selected, "any");
-      return { id: id, name: name, display: display, dist: "", mapsUrl: maps, siteUrl: site, orders: orders };
+      var cur = (app.restaurants && app.restaurants[name]) ? name : "";                 // v7.3: a curated name, or a map name that is one of our chains (Applebee's Grill + Bar)
+      if (!cur) { var ch = aw.chainFor({ name: name, tags: {} }); cur = ch ? ch.name : ""; }
+      if (!cur) cur = SIDES.catalogName(name) || "";
+      site = cur ? (app.siteLinkFor(cur) || "") : "";
+      if (cur && app.restaurants && app.restaurants[cur]) orders = app.showRestaurant(cur, selected, "any");
+      return { id: id, name: name, display: display, dist: "", mapsUrl: maps, siteUrl: site, orders: orders, curated: cur };
     }
     site = app.siteLinkFor(name) || "";
     maps = app.mapsLinkFor(name);
@@ -19128,7 +19361,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
     }
     function runFood() {
       var text = String(fq.value || "").trim();
-      var catalog = SIDES.catalogName(spec.name) || spec.name;
+      var catalog = SIDES.catalogName(spec.name) || (spec.curated && SIDES.catalogName(spec.curated)) || spec.name;
       if (!text) {
         foodLeft = SIDES.defaultList(catalog).slice();
         foodMode = "default";
@@ -19237,7 +19470,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
       sortFix = { lat: nearPos.lat, lon: nearPos.lon };
       sortMode = "distance";
       nearPos.order = "distance";
-      show(rerankList("distance", sortFix.lat, sortFix.lon), true);
+      osmDistance();                                                   // v7.3: real map locations (or the town estimate with a note if the map is unreachable)
       return;
     }
     if (!navigator.geolocation) {
@@ -19315,7 +19548,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
       out.appendChild(pager);
     }
     res.notes.forEach(function (n) { out.appendChild(el("p", "note", n.replace("Tap a restaurant for all its orders.", "Tap All orders next to a restaurant to see everything it has."))); });
-    if (res.mapResult && (res.blocks.length || (res.moreBlocks && res.moreBlocks.length))) out.appendChild(el("p", "note mapnote", "Map search: menus not checked, carbs are rough guesses."));   // once per map list
+    if (res.mapResult && (res.blocks.length || (res.moreBlocks && res.moreBlocks.length))) out.appendChild(el("p", "note mapnote", res.nameSearch ? "Only chains we have checked show orders; nothing is guessed for other places." : "Map search: menus not checked, carbs are rough guesses."));   // once per map list
     res.choose.forEach(function (n) {
       var b = el("button", "pick", n);
       b.type = "button";
@@ -19340,7 +19573,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
     if (shouldOpenDetail(res, text)) { openRestaurant(res.blocks[0]); return; }
     nearPos = null; anyState = null; seq++;
     sortMode = "carb"; sortLocPending = false;
-    if (res.placeSearch) { placeLookup(res); return; }
+    if (res.notFound && (!res.placeSearch || (res.placeSearch.soft && flat(res.placeSearch.query).length < 3))) { nameSearch(text, res); return; }   // v7.3: not a curated name, not a town: a restaurant name
+    if (res.placeSearch) { placeLookup(res, text); return; }
     show(res);
   }
   function applyProteins(ps) {                                        // words in the sentence pick the buttons
@@ -19389,7 +19623,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
         // 40 miles from every curated town (the Near me button picks the map search by itself)
         if (app.nearestCuratedMiles(lat, lon) > app.CURATED_MILES) { mapSearch(lat, lon, "Near you (map search)"); return; }
         setStatus("");
-        nearPos = { lat: lat, lon: lon, gps: true, order: req.order || "carb" };
+        nearPos = { lat: lat, lon: lon, gps: true, order: req.order || "carb", meal: req.meal || "any", limit: req.limit || null };
+        if (nearPos.order === "distance") { if (nearOsm && nearOsm.failed) nearOsm = null; osmDistance(); return; }       // v7.3: real distances from the map
         show(gpsLabel(app.nearMe(nearPos.lat, nearPos.lon, req.proteins, req.meal, req.limit, null, nearPos.order)));
       }, function (err) {
         if (mine !== seq) return;
@@ -19402,6 +19637,94 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
   }
   $("near-dist").addEventListener("click", function () { nearMe({ proteins: selected, meal: "any", limit: null, order: "distance" }); });
   $("near").addEventListener("click", function () { nearMe({ proteins: selected, meal: "any", limit: null, order: "carb" }); });
+
+  // ---- v7.3 Near me: distance. Each curated restaurant's real location from the map (nearest branch); the rest keep the town estimate, marked approx., listed last.
+  var NEAR_OSM_TTL = 15 * 60 * 1000;
+  var NEAR_OSM_FAIL = "Could not reach the map service, so these miles are to the town, not the restaurant door (approximate).";
+  function nearOsmFor(pos) {
+    return (nearOsm && nearOsm.fix && pos && app.miles(pos.lat, pos.lon, nearOsm.fix.lat, nearOsm.fix.lon) < 0.3 && Date.now() - nearOsm.t < NEAR_OSM_TTL) ? nearOsm : null;
+  }
+  function distanceFromState() {
+    var meal = nearPos.meal || "any", limit = nearPos.limit || null;
+    var base = app.nearMe(nearPos.lat, nearPos.lon, selected, meal, limit, null, "distance");
+    var cur = nearOsmFor(nearPos), r;
+    if (cur && cur.places) r = aw.distanceResult(base, cur.places, selected, { noExtras: !!limit || meal !== "any" });
+    else { r = base; if (cur && cur.failed) r.notes.push(NEAR_OSM_FAIL); }
+    return gpsLabel(r);
+  }
+  function osmDistance() {
+    if (!(nearPos && nearPos.gps)) return;
+    var cur = nearOsmFor(nearPos);
+    if (cur) { setStatus(""); show(distanceFromState(), true); return; }
+    var pos = { lat: nearPos.lat, lon: nearPos.lon };
+    if (navigator.onLine === false) { nearOsm = { fix: pos, failed: true, t: Date.now() }; setStatus(""); show(distanceFromState(), true); return; }
+    function go() {
+      var mine = ++seq;
+      busy("Finding where these restaurants really are...", "", go);
+      aw.searchNear(pos.lat, pos.lon).then(function (r) {
+        if (mine !== seq || !nearPos) return;
+        nearOsm = { fix: pos, places: r.places, t: Date.now() };
+        setStatus(""); show(distanceFromState(), true);
+      }, function () {
+        if (mine !== seq || !nearPos) return;
+        nearOsm = { fix: pos, failed: true, t: Date.now() };
+        setStatus(""); show(distanceFromState(), true);
+      });
+    }
+    go();
+  }
+
+  // ---- v7.3 typed restaurant name that is not curated ("a&w"): search the map near the phone, 5 -> 15 -> 30 miles, nearest first
+  function nameGeoMsg(kind, q) {
+    var t = "search for '" + q + "' near you";
+    if (kind === "denied") return "Location is turned off for this app, so I can't " + t + ". In Chrome tap the lock icon next to the address (or, for the installed app, press and hold its icon > App info > Permissions > Location > Allow), then search again. Or type a town like: pork in Toledo";
+    if (kind === "unavailable") return "Your phone could not find where it is, so I can't " + t + ". Turn on Location in the phone's quick settings (swipe down from the top), then search again.";
+    if (kind === "timeout") return "Finding you took too long, so I can't " + t + ". Try again.";
+    return "Could not get your location, so I can't " + t + ". Try again.";
+  }
+  function nameSearch(text, res0) {
+    var q = String(text || "").trim();
+    nearPos = null; anyState = null;
+    if (!navigator.geolocation) { ++seq; setStatus("This browser cannot share your location, so I can't search for '" + q + "' near you. Type a town instead, like: pork in Toledo"); if (res0) show(res0); return; }
+    function start() {
+      var mine = ++seq;
+      busy("Looking up your location...", q, start);
+      getFix(function (pos) {
+        if (mine !== seq) return;
+        lookup(pos.coords.latitude, pos.coords.longitude);
+      }, function (err) {
+        if (mine !== seq) return;
+        var kind = geoKind(err);
+        if (kind === "timeout") { stall(start); return; }
+        setStatus(nameGeoMsg(kind, q));
+        if (res0) show(res0);
+      });
+    }
+    function lookup(lat, lon) {
+      var mine = ++seq, t0 = Date.now();
+      if (navigator.onLine === false) { setStatus(OFFLINE); if (res0) show(res0); return; }
+      busy("Looking for '" + q + "' near you...", q, function () { lookup(lat, lon); });
+      aw.searchByName(lat, lon, q).then(function (r) {
+        if (mine !== seq) return;
+        setStatus("");
+        if (!r.places.length) {
+          var notes = [aw.noNameFound(q, r.miles)];
+          (res0 && res0.notes || []).forEach(function (n) { if (/^Did you mean/.test(n)) notes.push(n); });
+          show({ title: "", blocks: [], notes: notes, more: false, choose: [] });
+          return;
+        }
+        anyState = { places: r.places, label: "Near your location: '" + q + "' (map search)", nameSearch: true, nameText: q, miles: r.miles };
+        show(drawAny(anyState));
+      }, function () {
+        if (mine !== seq) return;
+        if (navigator.onLine === false) { setStatus(OFFLINE); if (res0) show(res0); return; }
+        if (Date.now() - t0 >= STALL_MS()) { stall(function () { lookup(lat, lon); }); return; }
+        setStatus(NOMAP);
+        if (res0) show(res0);
+      });
+    }
+    start();
+  }
 
   // ---- map search: real restaurants near a point from OpenStreetMap (Overpass), shown nearest first
   var STALL_MS = function () { return window.LC_STALL_MS || 15000; };   // a failed map step that took this long was a timeout: ask instead of giving up
@@ -19428,7 +19751,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
     go();
   }
   // typed city that is not in the curated list: look it up on the map (Nominatim), then the same search
-  function placeLookup(res0) {
+  function placeLookup(res0, rawText) {
     var ps0 = res0.placeSearch, q = ps0.query, isZip = !!ps0.zip;
     // when the typed place is surely not curated, a curated list ("BEEF Outback...") would be a wrong answer: keep only a message-type result as the fallback
     var res = (ps0.explicit && res0.blocks.length) ? { title: "", blocks: [], notes: [], more: false, choose: [], placeSearch: ps0 } : res0;
@@ -19445,6 +19768,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
             show({ title: "", blocks: [], notes: [], more: false, choose: [] });
             return;
           }
+          if (rawText && (ps0.soft || (ps0.explicit && ps0.nameQuery && !(ps0.food && ps0.food.length))) && !aw.parsePlace(q).region) { nameSearch(rawText, res); return; }   // v7.3: not a town either: try it as a restaurant name
           var pp = aw.parsePlace(q);
           setStatus(pp.region ? "Could not find " + pp.text + " on the map. Check the spelling, or try a bigger city nearby."
                               : "Could not find '" + q + "' on the map. Check the spelling, or add the state, like: Cincinnati, Ohio");
@@ -19532,7 +19856,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = SIDES;
   }
   function showHelp() {
     out.textContent = "";
-    out.appendChild(el("p", "note", "Type or say a city, a zip code, a food, a restaurant name, or any mix: \"48162\", \"wings 48162\", \"Ruth's Chris Nashville\". Tap a restaurant name for Maps, its website, and a box to compare sides (mashed potatoes or corn). Tap proteins (more than one is fine). Near me: distance lists nearby places closest first (miles are to the town). Near me: lowest carb ranks the same places by net carbs."));
+    out.appendChild(el("p", "note", "Type or say a city, a zip code, a food, a restaurant name, or any mix: \"48162\", \"wings 48162\", \"Ruth's Chris Nashville\". Tap a restaurant name for Maps, its website, and a box to compare sides (mashed potatoes or corn). Tap proteins (more than one is fine). A name that is not in our list (like A&W) is searched on the map near you. Near me: distance lists nearby places closest first, using each restaurant's real location from the map (approx. = town estimate, listed last). Near me: lowest carb ranks the same places by net carbs."));
   }
   function clearBox() {
     box.value = "";
